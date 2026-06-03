@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}AgroShield{% endblock %} | Fertilizer Management</title>
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <!-- Custom JS -->
+    <script src="{{ url_for('static', filename='script.js') }}" defer></script>
+</head>
+
+<body class="bg-main">
+
+    {% if current_user.is_authenticated %}
+
+    <div class="sidebar" id="sidebar">
+        <div class="sidebar-brand">
+            <div class="brand-icon" style="display: flex; align-items: center;">
+                <img src="{{ url_for('static', filename='gov-logo.png') }}" alt="Gov India Logo"
+                    style="height: 50px; width: auto; display: block;">
+            </div>
+            <div>
+                <div class="brand-name">AgroShield</div>
+                <div class="brand-sub">Govt of India</div>
+            </div>
+        </div>
+
+        <nav class="sidebar-nav">
+            {% block sidebar_links %}
+            {% if current_user.role == 'admin' %}
+            <a href="{{ url_for('admin_dashboard') }}"
+                class="nav-item {% if request.endpoint == 'admin_dashboard' %}active{% endif %}">
+                <span class="nav-icon"><i class="fa-solid fa-chart-pie"></i></span> Dashboard
+            </a>
+            <a href="{{ url_for('admin_farmers') }}"
+                class="nav-item {% if 'farmer' in request.endpoint %}active{% endif %}">
+                <span class="nav-icon"><i class="fa-solid fa-users"></i></span> Farmers
+            </a>
+            <a href="{{ url_for('admin_bookings') }}"
+                class="nav-item {% if request.endpoint == 'admin_bookings' %}active{% endif %}">
+                <span class="nav-icon"><i class="fa-solid fa-box-open"></i></span> Bookings
+            </a>
+            <a href="{{ url_for('admin_stock') }}"
+                class="nav-item {% if request.endpoint == 'admin_stock' %}active{% endif %}">
+                <span class="nav-icon"><i class="fa-solid fa-warehouse"></i></span> Village Stock
+            </a>
+            <a href="{{ url_for('admin_stock_map') }}"
+                class="nav-item {% if request.endpoint == 'admin_stock_map' %}active{% endif %}">
+                <span class="nav-icon"><i class="fa-solid fa-map-location-dot"></i></span> Stock Map
+            </a>
+
+            <a href="{{ url_for('admin_complaints') }}"
+                class="nav-item {% if request.endpoint == 'admin_complaints' %}active{% endif %}">
+                <span class="nav-icon"><i class="fa-solid fa-bullhorn"></i></span> Complaints
+            </a>
+            {% else %}
+            <a href="{{ url_for('user_home') }}"
+                class="nav-item {% if request.endpoint == 'user_home' %}active{% endif %}">
+                <span class="nav-icon"><i class="fa-solid fa-house"></i></span> Home
+            </a>
+            <a href="{{ url_for('user_ai_predictor') }}"
+                class="nav-item {% if request.endpoint == 'user_ai_predictor' %}active{% endif %}">
+                <span class="nav-icon"><i class="fa-solid fa-brain"></i></span> AI Predictor
+            </a>
+            <a href="{{ url_for('user_booking') }}"
+                class="nav-item {% if request.endpoint == 'user_booking' %}active{% endif %}">
+                <span class="nav-icon"><i class="fa-solid fa-leaf"></i></span> Book Fertilizer
+            </a>
+            <a href="{{ url_for('user_my_bookings') }}"
+                class="nav-item {% if request.endpoint == 'user_my_bookings' %}active{% endif %}">
+                <span class="nav-icon"><i class="fa-solid fa-clipboard-list"></i></span> Booking Status
+            </a>
+            <a href="{{ url_for('user_history') }}"
+                class="nav-item {% if request.endpoint == 'user_history' %}active{% endif %}">
+                <span class="nav-icon"><i class="fa-solid fa-clock-rotate-left"></i></span> History
+            </a>
+            <a href="{{ url_for('user_stock_search') }}"
+                class="nav-item {% if request.endpoint == 'user_stock_search' %}active{% endif %}">
+                <span class="nav-icon"><i class="fa-solid fa-magnifying-glass"></i></span> Stock Search
+            </a>
+            <a href="{{ url_for('user_complaint') }}"
+                class="nav-item {% if request.endpoint == 'user_complaint' %}active{% endif %}">
+                <span class="nav-icon"><i class="fa-solid fa-headset"></i></span> Complaint
+            </a>
+            {% endif %}
+            {% endblock %}
+        </nav>
+
+        <div class="sidebar-footer">
+            <div class="user-info">
+                <div class="user-avatar">{{ current_user.name[0].upper() }}</div>
+                <div>
+                    <div class="user-name">{{ current_user.name }}</div>
+                    <div class="user-role">{{ current_user.role.title() }}</div>
+                </div>
+            </div>
+            <a href="{{ url_for('logout') }}" class="logout-btn"><i class="fa-solid fa-right-from-bracket"></i>
+                Logout</a>
+        </div>
+    </div>
+
+    <div class="main-content">
+        <div class="topbar">
+            <button class="menu-toggle" onclick="toggleSidebar()"><i class="fa-solid fa-bars"></i></button>
+            <h1 class="page-title">{% block page_title %}{% endblock %}</h1>
+            <div class="topbar-right">
+                <span class="topbar-date" id="currentDate"></span>
+            </div>
+        </div>
+
+        <div class="content-area">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+            {% for category, message in messages %}
+            <div class="custom-alert custom-alert-{{ category }}">
+                {{ message }}
+                <button onclick="this.parentElement.remove()"
+                    style="background:none;border:none;cursor:pointer;opacity:0.6;"><i
+                        class="fa-solid fa-xmark"></i></button>
+            </div>
+            {% endfor %}
+            {% endif %}
+            {% endwith %}
+
+            {% block content %}{% endblock %}
+        </div>
+    </div>
+
+    {% else %}
+    {% block public_content %}{% endblock %}
+    {% endif %}
+
+    {% block chatbot %}
+    {% if current_user.is_authenticated and current_user.role == 'farmer' %}
+    <div class="chatbot-widget" id="chatbotWidget">
+        <div class="chat-window" id="chatWindow">
+            <div class="chat-header">
+                <div>
+                    <div class="chat-header-title">🤖 AgroBot</div>
+                    <div class="chat-header-sub">Ask me about fertilizers & bookings</div>
+                </div>
+                <button class="chat-close" onclick="chatWidget.toggle()">✕</button>
+            </div>
+            <div class="chat-messages" id="chatMessages">
+                <div class="chat-msg bot">Hi! I am AgroBot. Ask me about fertilizers, your allocation limit, or
+                    bookings!
+                </div>
+            </div>
+            <div class="chat-input-area">
+                <input type="text" id="chatInput" placeholder="Type your question..."
+                    onkeypress="if(event.key==='Enter') sendChat()" />
+                <button class="chat-send" onclick="sendChat()">➤</button>
+            </div>
+        </div>
+        <button class="chat-toggle" id="chatToggleBtn" onclick="chatWidget.toggle()">💬</button>
+    </div>
+    {% endif %}
+    {% endblock %}
+
+    {% block extra_js %}{% endblock %}
+    <script>
+        const d = new Date();
+        const dateOptions = { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric' };
+        const dateEl = document.getElementById('currentDate');
+        if (dateEl) dateEl.innerText = d.toLocaleDateString('en-IN', dateOptions);
+
+        // Chat widget fallback
+        if (typeof chatWidget === 'undefined') {
+            window.chatWidget = {
+                isOpen: false,
+                toggle: function () {
+                    this.isOpen = !this.isOpen;
+                    const cw = document.getElementById('chatWindow');
+                    if (cw) cw.classList.toggle('open', this.isOpen);
+                    const btn = document.getElementById('chatToggleBtn');
+                    if (btn) btn.textContent = this.isOpen ? '✕' : '💬';
+                },
+                send: function () {
+                    if (typeof sendChat === 'function') sendChat();
+                }
+            };
+        }
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card p-4 text-center">
+    <h2>Secure Checkout</h2>
+    <p>You are about to pay for: <strong>{{ booking.quantity_bags }} bags of {{ booking.pesticide_name }}</strong></p>
+    <p>Amount Due: ₹{{ booking.quantity_bags * 500 }}</p>
+
+    <button id="rzp-button1" class="btn btn-primary btn-lg mt-4"
+        onclick="initRazorpayCheckout('{{ booking.id }}', '{{ booking.quantity_bags * 500 }}')">
+        Pay with Razorpay
+    </button>
+</div>
+{% endblock %}

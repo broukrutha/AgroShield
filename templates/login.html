@@ -1,0 +1,729 @@
+{% extends "base.html" %}
+{% block title %}Login — Krishi Fertilizer Portal{% endblock %}
+
+{% block public_content %}
+<style>
+    /* Full screen takeover to hide base.html body backgrounds if any */
+    .new-login-wrapper {
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        background-color: #F4F6F9;
+        font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+
+    .new-login-gov-bar {
+        background-color: #2F5FA7;
+        color: #FFFFFF;
+        text-align: center;
+        padding: 6px 12px;
+        font-size: 0.8rem;
+        font-weight: 500;
+        letter-spacing: 0.5px;
+    }
+
+    .new-login-container {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: flex-start;
+        /* Prevent vertical shift */
+        padding: 4vh 10px 20px 10px;
+    }
+
+    .new-login-header {
+        text-align: center;
+        margin-bottom: 15px;
+    }
+
+    .new-login-logo {
+        width: 80px;
+        height: 80px;
+        margin: 0 auto 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .new-login-header h1 {
+        color: #2F5FA7;
+        font-size: 1.35rem;
+        font-weight: 700;
+        margin-bottom: 2px;
+        letter-spacing: -0.5px;
+    }
+
+    .new-login-header p {
+        color: #3C78D8;
+        font-size: 0.85rem;
+    }
+
+    .new-login-tabs {
+        display: flex;
+        margin-bottom: 15px;
+        background-color: #FFFFFF;
+        /* Cards */
+        border-radius: 8px;
+        padding: 4px;
+        max-width: 380px;
+        width: 100%;
+        border: 2px solid #3C78D8;
+        /* Secondary */
+    }
+
+    .new-login-tab {
+        flex: 1;
+        padding: 10px 12px;
+        text-align: center;
+        border: none;
+        background: transparent;
+        color: #3C78D8;
+        /* Secondary */
+        font-weight: 700;
+        font-size: 0.9rem;
+        border-radius: 6px;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+
+    .new-login-tab.active {
+        background: #2F5FA7;
+        /* Primary */
+        color: #FFFFFF;
+        /* Cards / White */
+    }
+
+    .new-login-form-box {
+        background: #FFFFFF;
+        width: 100%;
+        max-width: 380px;
+        border-radius: 12px;
+        box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.01);
+        padding: 20px;
+        border: 1px solid #3C78D8;
+    }
+
+    .new-login-form {
+        display: none;
+    }
+
+    .new-login-form.active {
+        display: block;
+    }
+
+    .new-form-group {
+        margin-bottom: 10px;
+    }
+
+    .new-form-group label {
+        display: block;
+        font-size: 0.75rem;
+        font-weight: 600;
+        color: #2F5FA7;
+        margin-bottom: 3px;
+    }
+
+    .new-form-group input {
+        width: 100%;
+        padding: 8px 10px;
+        border: 1px solid #3C78D8;
+        border-radius: 6px;
+        font-size: 0.85rem;
+        font-family: inherit;
+        color: #2F5FA7;
+        transition: border-color 0.2s, box-shadow 0.2s;
+        box-sizing: border-box;
+    }
+
+    .new-form-group input:focus {
+        border-color: #2F5FA7;
+        box-shadow: 0 0 0 2px rgba(47, 95, 167, 0.2);
+    }
+
+    .new-form-group input::placeholder {
+        color: #3C78D8;
+    }
+
+    .new-submit-btn {
+        width: 100%;
+        padding: 10px;
+        background-color: #2F5FA7;
+        color: #FFFFFF;
+        border: none;
+        border-radius: 6px;
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        font-weight: 600;
+        font-size: 0.9rem;
+        cursor: pointer;
+        transition: background 0.2s;
+        margin-top: 8px;
+    }
+
+    .new-submit-btn:hover {
+        background-color: #3C78D8;
+    }
+
+    .custom-alert {
+        padding: 10px;
+        border-radius: 6px;
+        margin-bottom: 15px;
+        font-size: 0.8rem;
+        text-align: center;
+        background-color: #FFFFFF;
+        color: #E74C3C;
+        border: 1px solid #E74C3C;
+    }    /* Integrated Data Scan UI */
+    @keyframes scan { 0% { top: 0; } 50% { top: 100%; } 100% { top: 0; } }
+    @keyframes vibrate { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-1px); } 75% { transform: translateX(1px); } }
+    @keyframes dataStream { 0% { opacity: 0; transform: translateY(5px); } 50% { opacity: 1; } 100% { opacity: 0; transform: translateY(-5px); } }
+    
+    .identity-frame {
+        position: relative;
+        width: 300px;
+        height: 200px;
+        margin: 0 auto 15px;
+        background: rgba(0, 0, 0, 0.2);
+        border: 1px solid rgba(60, 120, 216, 0.3);
+        border-radius: 8px;
+        overflow: hidden;
+        box-shadow: inset 0 0 20px rgba(60, 120, 216, 0.1);
+    }
+    
+    .sidebar {
+        position: absolute;
+        top: 20px;
+        bottom: 20px;
+        width: 2px;
+        background: #00F3FF;
+        box-shadow: 0 0 10px #00F3FF;
+        opacity: 0.6;
+    }
+    .sidebar-left { left: 10px; }
+    .sidebar-right { right: 10px; }
+    .vibrating { animation: vibrate 0.1s infinite; }
+
+    .corner-data {
+        position: absolute;
+        font-family: 'Courier New', Courier, monospace;
+        font-size: 0.6rem;
+        color: #00F3FF;
+        opacity: 0.8;
+        pointer-events: none;
+        z-index: 5;
+    }
+    .data-tl { top: 10px; left: 20px; }
+    .data-tr { top: 10px; right: 20px; }
+    .data-bl { bottom: 10px; left: 20px; }
+    .data-br { bottom: 10px; right: 20px; }
+    .streaming { animation: dataStream 0.5s infinite; }
+
+    .identity-scan-btn {
+        position: relative;
+        background: #2F5FA7 !important;
+        overflow: hidden;
+        z-index: 1;
+    }
+    
+    .identity-scan-btn::before {
+        content: '';
+        position: absolute;
+        top: 0; left: -100%;
+        width: 100%; height: 100%;
+        background: rgba(0, 243, 255, 0.2);
+        z-index: -1;
+        transition: none;
+    }
+    
+    .identity-scan-btn.loading::before {
+        left: 0;
+        transition: left 3s linear;
+    }
+    
+    .pulse-blue { border-color: #00F3FF !important; box-shadow: 0 0 25px rgba(0, 243, 255, 0.3) !important; }
+    .pulse-green { border-color: #34A853 !important; box-shadow: 0 0 30px rgba(52, 168, 83, 0.4) !important; }
+    .pulse-red { border-color: #EA4335 !important; box-shadow: 0 0 30px rgba(234, 67, 53, 0.4) !important; }
+    .new-submit-btn:hover {
+        background-color: #3C78D8;
+    }
+
+    /* ── Standard Portal Footer ───────────────────── */
+    .uf-footer {
+        background: linear-gradient(135deg, #1E3A5F, #2F5FA7);
+        color: #fff;
+        text-align: center;
+        padding: 20px 24px;
+        font-size: 0.8rem;
+        margin-top: auto;
+        width: 100%;
+        box-sizing: border-box;
+    }
+
+    .uf-footer-sub {
+        color: rgba(255, 255, 255, 0.55);
+        font-size: 0.72rem;
+        margin-top: 4px;
+    }
+</style>
+
+
+<div class="new-login-wrapper">
+    <div class="new-login-gov-bar">
+        भारत सरकार | Government of India — Krishi Fertilizer Portal
+    </div>
+
+    <div class="new-login-container">
+        <div class="new-login-header">
+            <div class="new-login-logo" style="background: transparent;">
+                <img src="{{ url_for('static', filename='gov-logo.png') }}" alt="Gov India Logo"
+                    style="height: 100px; width: auto; object-fit: contain;">
+            </div>
+            <h1>Krishi Fertilizer Portal</h1>
+            <p>Login to access the portal</p>
+        </div>
+
+        <div class="new-login-tabs">
+            <button class="new-login-tab active" id="adminTabBtn" onclick="switchLoginTab('admin')">Admin Login</button>
+            <button class="new-login-tab" id="userTabBtn" onclick="switchLoginTab('user')">Farmer Login</button>
+        </div>
+
+        <div class="new-login-form-box">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+            {% for category, message in messages %}
+            <div class="custom-alert custom-alert-{{ category }}">
+                {{ message }}
+            </div>
+            {% endfor %}
+            {% endif %}
+            {% endwith %}
+
+            <!-- Admin Form -->
+            <form id="adminPanel" class="new-login-form active" method="POST" action="{{ url_for('login') }}" novalidate>
+                <input type="hidden" name="login_type" value="admin">
+
+                <div class="new-form-group">
+                    <label>Admin ID</label>
+                    <input type="text" name="admin_id" id="adminId" placeholder="e.g. ADM-2026" required>
+                </div>
+
+                <div class="new-form-group">
+                    <label>Admin Phone Number</label>
+                    <input type="text" name="username" id="adminPhone" placeholder="10-digit mobile" maxlength="10" required>
+                </div>
+
+                <div class="new-form-group">
+                    
+                    <div id="adminOtpArea" style="margin-top: 8px;">
+                        <button type="button" id="adminOtpBtn" onclick="requestAdminOTP()" 
+                            style="width: 100%; padding: 12px; background-color: #3C78D8; color: white; border: none; border-radius: 6px; font-weight: 600; font-size: 0.9rem; cursor: pointer;">
+                            Get Admin OTP
+                        </button>
+                        <div id="adminOtpInputWrapper" style="display: none;">
+                            <label style="display: block; font-size: 0.8rem; font-weight: 600; color: #2F5FA7; margin-bottom: 4px;">Enter 6-digit OTP</label>
+                            <input type="text" name="otp" id="adminLoginOtp" placeholder="XXXXXX" maxlength="6" required style="width: 100%; padding: 12px; border: 1px solid #DADCE0; border-radius: 6px;">
+                        </div>
+                    </div>
+                </div>
+
+                <div id="adminOtpSection" style="display: none; margin-top: 15px;">
+
+                    <div style="margin-bottom: 20px; text-align: center;">
+                        <label style="display: block; font-size: 0.8rem; font-weight: 600; color: #2F5FA7; margin-bottom: 8px;">Admin Face Verification</label>
+                        
+                        <!-- Integrated Data Scan UI -->
+                        <div id="adminVideoContainer" style="display:none; margin-top: 25px;">
+                            <div class="identity-frame" id="identityFrame">
+                                <!-- Status Line -->
+                                <div id="adminStatusText" style="position: absolute; top: 5px; width: 100%; text-align: center; font-size: 0.65rem; color: #00F3FF; z-index: 10; font-weight: 800; letter-spacing: 2px;">READY</div>
+                                
+                                <!-- Decorative Elements -->
+                                <div class="sidebar sidebar-left" id="sidebarL"></div>
+                                <div class="sidebar sidebar-right" id="sidebarR"></div>
+                                
+                                <!-- Corner Data Stream -->
+                                <div class="corner-data data-tl" id="dataTL">LINK_SECURE</div>
+                                <div class="corner-data data-tr" id="dataTR">ID_AUTH</div>
+                                <div class="corner-data data-bl" id="dataBL">FEAT_EXTRACT</div>
+                                <div class="corner-data data-br" id="dataBR">DATABASE_MATCH</div>
+
+                                <!-- The Video Viewport -->
+                                <video id="adminVideo" width="300" height="200" autoplay muted style="object-fit: cover;"></video>
+                                
+                                <!-- Scanning Line -->
+                                <div id="scannerLine" style="position: absolute; top: 0; left: 0; width: 100%; height: 2px; background: #00F3FF; box-shadow: 0 0 10px #00F3FF; animation: scan 2s linear infinite; display: none; z-index: 4;"></div>
+                                
+                                <!-- Countdown Overlay -->
+                                <div id="adminCountdown" style="position: absolute; bottom: 10px; right: 20px; font-family: monospace; font-size: 2rem; font-weight: 900; color: #00F3FF; text-shadow: 0 0 10px rgba(0,0,0,0.8); display: none; z-index: 5;">3</div>
+                            </div>
+                            <canvas id="adminCanvas" width="300" height="200" style="display:none;"></canvas>
+                        </div>
+
+                        <button type="button" id="adminFaceIdBtn" class="identity-scan-btn" onclick="startFaceScan()"
+                            style="width: 100%; padding: 12px; color: white; border: none; border-radius: 6px; font-weight: 700; font-size: 0.95rem; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px;">
+                            <i class="fa-solid fa-id-card-clip"></i> INITIATE IDENTITY SCAN
+                        </button>
+                        <div id="adminFaceIdStatus" style="font-size: 0.85rem; margin-top: 8px; font-weight: 600; display: none;"></div>
+                    </div>
+                    
+                    <button type="submit" id="adminSubmitBtn" class="new-submit-btn" disabled style="opacity: 0.6; cursor: not-allowed;">Login as Admin</button>
+                </div>
+
+                <div id="adminOtpStatus" style="font-size: 0.75rem; margin-top: 8px; text-align: center; display: none;"></div>
+            </form>
+
+            <!-- User Form -->
+            <form id="userPanel" class="new-login-form" method="POST" action="{{ url_for('login') }}" novalidate>
+                <input type="hidden" name="login_type" value="user">
+
+                <div class="new-form-group">
+                    <label>Village Name</label>
+                    <input type="text" name="village" id="userVillage" placeholder="Enter your village" required>
+                </div>
+
+                <div class="new-form-group">
+                    <label>Farmer Phone Number</label>
+                    <input type="text" name="username" id="userPhone" placeholder="10-digit mobile" maxlength="10" required>
+                    
+                    <div id="userOtpArea" style="margin-top: 8px;">
+                        <button type="button" id="otpBtn" onclick="requestOTP()" 
+                            style="width: 100%; padding: 12px; background-color: #3C78D8; color: white; border: none; border-radius: 6px; font-weight: 600; font-size: 0.9rem; cursor: pointer;">
+                            Get OTP
+                        </button>
+                        <div id="userOtpInputWrapper" style="display: none;">
+                            <label style="display: block; font-size: 0.8rem; font-weight: 600; color: #2F5FA7; margin-bottom: 4px;">Enter 6-digit OTP</label>
+                            <input type="text" name="otp" id="loginOtp" placeholder="XXXXXX" maxlength="6" required style="width: 100%; padding: 12px; border: 1px solid #DADCE0; border-radius: 6px;">
+                        </div>
+                    </div>
+                </div>
+
+                <div id="otpSection" style="display: none; margin-top: 15px;">
+                    
+                    <button type="submit" id="userSubmitBtn" class="new-submit-btn">Login as Farmer</button>
+                </div>
+
+                <div id="otpStatus" style="font-size: 0.75rem; margin-top: 8px; text-align: center; display: none;"></div>
+
+                <!-- Warning Box with Accent Yellow -->
+                <div style="margin-top: 12px; padding: 10px; background-color: #F4B400; border-radius: 6px; font-size: 0.8rem; color: #FFFFFF; display: flex; gap: 8px; font-weight: 600; align-items: flex-start;">
+                    <div><i class="fa-solid fa-triangle-exclamation" style="font-size: 1.2rem;"></i></div>
+                    <div>
+                        The OTP will be sent to the administrator's Telegram. Contact the admin if you need the access code.
+                    </div>
+                </div>
+            </form>
+        </div>
+        
+    </div>
+    
+    <!-- Standard Portal Footer -->
+    <div class="uf-footer">
+        &copy; 2026 Krishi Fertilizer Allocation Portal — Government of India Initiative
+        <div class="uf-footer-sub">Ministry of Agriculture & Farmers Welfare | Designed for equitable distribution of subsidized fertilizers</div>
+    </div>
+</div>
+
+<script>
+    // Enable Camera button only when all fields are filled
+    document.addEventListener("DOMContentLoaded", function () {
+        let backendTab = "{{ active_tab|default('admin') }}";
+        if (backendTab === 'user') {
+            switchLoginTab('user');
+        } else {
+            switchLoginTab('admin');
+        }
+
+        const adminForm = document.getElementById("adminPanel");
+        const adminInputs = adminForm.querySelectorAll("input[required]");
+        const faceBtn = document.getElementById("faceIdBtn");
+
+        function checkInputs() {
+            let allFilled = true;
+            adminInputs.forEach(input => {
+                if (!input.value.trim()) {
+                    allFilled = false;
+                }
+            });
+
+            if (allFilled) {
+                faceBtn.disabled = false;
+                faceBtn.style.opacity = '1';
+                faceBtn.style.cursor = 'pointer';
+                faceBtn.style.backgroundColor = '#F4F6F9';
+            } else {
+                faceBtn.disabled = true;
+                faceBtn.style.opacity = '0.6';
+                faceBtn.style.cursor = 'not-allowed';
+            }
+        }
+
+        adminInputs.forEach(input => {
+            input.addEventListener('input', checkInputs);
+        });
+    });
+
+    let videoStream = null;
+
+    async function startFaceScan() {
+        const btn = document.getElementById('adminFaceIdBtn');
+        const status = document.getElementById('adminFaceIdStatus');
+        const container = document.getElementById('adminVideoContainer');
+        const video = document.getElementById('adminVideo');
+        const scanner = document.getElementById('scannerLine');
+        const countdownEl = document.getElementById('adminCountdown');
+        const frame = document.getElementById('identityFrame');
+        const statusOverlay = document.getElementById('adminStatusText');
+        const sideL = document.getElementById('sidebarL');
+        const sideR = document.getElementById('sidebarR');
+
+        btn.innerHTML = '<i class="fa-solid fa-microchip fa-fade"></i> LINKING DATABASE...';
+        btn.disabled = true;
+        btn.classList.add('loading');
+        status.style.display = 'none';
+
+        try {
+            videoStream = await navigator.mediaDevices.getUserMedia({ video: true });
+            video.srcObject = videoStream;
+            container.style.display = 'block';
+            frame.classList.add('pulse-blue');
+            scanner.style.display = 'block';
+            sideL.classList.add('vibrating');
+            sideR.classList.add('vibrating');
+
+            // Data stream effects
+            document.querySelectorAll('.corner-data').forEach(d => d.classList.add('streaming'));
+
+            // Start 3-second Dynamic Countdown
+            let count = 3;
+            countdownEl.style.display = 'block';
+            
+            const messages = ["ANALYZING VECTOR MAP...","EXTRACTING UNIQUE ID...","FINALIZING MATCH..."];
+            
+            statusOverlay.innerHTML = messages[0];
+            countdownEl.innerHTML = count;
+            
+            const timer = setInterval(() => {
+                count--;
+                if (count > 0) {
+                    countdownEl.innerHTML = count;
+                    statusOverlay.innerHTML = messages[3-count];
+                } else {
+                    clearInterval(timer);
+                    countdownEl.style.display = 'none';
+                    statusOverlay.innerHTML = "COMPILING DATA...";
+                    captureAndVerify();
+                }
+            }, 1000);
+
+            btn.innerHTML = '<i class="fa-solid fa-dna fa-beat"></i> DATA EXTRACTION ACTIVE...';
+
+        } catch (error) {
+            console.error("Camera error:", error);
+            btn.innerHTML = '<i class="fa-solid fa-camera"></i> ACCESS DENIED';
+            btn.disabled = false;
+            btn.classList.remove('loading');
+            status.style.display = 'block';
+            status.style.color = '#EA4335';
+            status.innerHTML = 'Authentication failed: Camera offline.';
+        }
+    }
+
+    async function captureAndVerify() {
+        const video = document.getElementById('adminVideo');
+        const canvas = document.getElementById('adminCanvas');
+        const btn = document.getElementById('adminFaceIdBtn');
+        const status = document.getElementById('adminFaceIdStatus');
+        const submit = document.getElementById('adminSubmitBtn');
+        const frame = document.getElementById('identityFrame');
+        const scanner = document.getElementById('scannerLine');
+        const statusOverlay = document.getElementById('adminStatusText');
+        const sideL = document.getElementById('sidebarL');
+        const sideR = document.getElementById('sidebarR');
+
+        const context = canvas.getContext('2d');
+        context.drawImage(video, 0, 0, canvas.width, canvas.height);
+        const imageData = canvas.toDataURL('image/jpeg');
+
+        try {
+            btn.innerHTML = '<i class="fa-solid fa-cloud-arrow-up fa-bounce"></i> VERIFYING IDENTITY...';
+            statusOverlay.innerHTML = "MATCHING RECORD...";
+            
+            const phone = document.getElementById('adminPhone').value.trim();
+            const adminId = document.getElementById('adminId').value.trim();
+
+            const response = await fetch('/api/verify_admin_face', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ image: imageData, phone: phone, admin_id: adminId })
+            });
+
+            const data = await response.json();
+
+            if (videoStream) {
+                videoStream.getTracks().forEach(track => track.stop());
+            }
+            scanner.style.display = 'none';
+            sideL.classList.remove('vibrating');
+            sideR.classList.remove('vibrating');
+            document.querySelectorAll('.corner-data').forEach(d => d.classList.remove('streaming'));
+
+            if (data.verified) {
+                frame.classList.remove('pulse-blue');
+                frame.classList.add('pulse-green');
+                statusOverlay.innerHTML = "IDENTITY CONFIRMED";
+                statusOverlay.style.color = "#34A853";
+                
+                btn.style.display = 'none';
+                status.style.color = '#34A853';
+                status.style.display = 'block';
+                status.innerHTML = '<i class="fa-solid fa-shield-check"></i> Identity Verified';
+
+                submit.disabled = false;
+                submit.style.opacity = '1';
+                submit.style.cursor = 'pointer';
+                submit.classList.add('identity-scan-btn');
+                submit.innerHTML = 'ENTER SECURE HUB';
+            } else {
+                frame.classList.remove('pulse-blue');
+                frame.classList.add('pulse-red');
+                statusOverlay.innerHTML = "IDENTITY UNKNOWN";
+                statusOverlay.style.color = "#EA4335";
+
+                btn.innerHTML = '<i class="fa-solid fa-rotate"></i> RE-VERIFY IDENTITY';
+                btn.disabled = false;
+                btn.classList.remove('loading');
+                status.style.display = 'block';
+                status.style.color = '#EA4335';
+                status.innerHTML = '<i class="fa-solid fa-user-slash"></i> Identification Failed';
+            }
+        } catch (error) {
+            console.error("Critical error:", error);
+            btn.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i> SYSTEM EXCEPTION';
+            btn.disabled = false;
+            btn.classList.remove('loading');
+            if (videoStream) videoStream.getTracks().forEach(track => track.stop());
+        }
+    }
+
+
+
+    async function requestOTP() {
+        const phone = document.getElementById('userPhone').value.trim();
+        const village = document.getElementById('userVillage').value.trim();
+        const btn = document.getElementById('otpBtn');
+        const status = document.getElementById('otpStatus');
+        const otpSection = document.getElementById('otpSection');
+        const otpInputWrapper = document.getElementById('userOtpInputWrapper');
+
+        if (phone.length !== 10 || village.length < 2) {
+            alert("Please enter a valid 10-digit Phone number and your Village name.");
+            return;
+        }
+
+        btn.disabled = true;
+        btn.innerHTML = 'Sending...';
+        status.style.display = 'block';
+        status.style.color = '#3C78D8';
+        status.innerHTML = 'Searching for records and sending OTP...';
+
+        try {
+            const response = await fetch('/api/send_otp', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ phone, village })
+            });
+            const data = await response.json();
+
+            if (data.success) {
+                status.style.color = '#34A853';
+                status.innerHTML = data.message;
+                
+                // UI Magic: Swap button with input field
+                btn.style.display = 'none';
+                otpInputWrapper.style.display = 'block';
+                
+                // Show final login button section
+                otpSection.style.display = 'block';
+            } else {
+                status.style.color = '#E74C3C';
+                status.innerHTML = 'Error: ' + data.error;
+                btn.disabled = false;
+                btn.innerHTML = 'Get OTP';
+            }
+        } catch (err) {
+            status.style.color = '#E74C3C';
+            status.innerHTML = 'Server error. Please try again.';
+            btn.disabled = false;
+        }
+    }
+
+    async function requestAdminOTP() {
+        const phone = document.getElementById('adminPhone').value.trim();
+        const adminId = document.getElementById('adminId').value.trim();
+        const btn = document.getElementById('adminOtpBtn');
+        const status = document.getElementById('adminOtpStatus');
+        const otpSection = document.getElementById('adminOtpSection');
+        const otpInputWrapper = document.getElementById('adminOtpInputWrapper');
+
+        if (phone.length !== 10 || !adminId) {
+            alert("Please enter a valid 10-digit Admin Phone and your Admin ID.");
+            return;
+        }
+
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Validating Identity...';
+        status.style.display = 'block';
+        status.style.color = '#3C78D8';
+        status.innerHTML = 'Authenticating Administrative Credentials...';
+
+        try {
+            const response = await fetch('/api/send_otp', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ phone, admin_id: adminId })
+            });
+            const data = await response.json();
+
+            if (data.success) {
+                status.style.color = '#34A853';
+                status.innerHTML = '<i class="fa-solid fa-circle-check"></i> ' + data.message;
+                
+                // UI Magic: Swap button with input field
+                btn.style.display = 'none';
+                otpInputWrapper.style.display = 'block';
+                
+                // Show face scan and submit section
+                otpSection.style.display = 'block';
+            } else {
+                status.style.color = '#E74C3C';
+                status.innerHTML = '<i class="fa-solid fa-circle-xmark"></i> Error: ' + data.error;
+                btn.disabled = false;
+                btn.innerHTML = 'Get Admin OTP';
+            }
+        } catch (err) {
+            status.style.color = '#E74C3C';
+            status.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i> Server error. Please try again.';
+            btn.disabled = false;
+        }
+    }
+
+    function switchLoginTab(tab) {
+        const adminBtn = document.getElementById('adminTabBtn');
+        const userBtn = document.getElementById('userTabBtn');
+        const adminPanel = document.getElementById('adminPanel');
+        const userPanel = document.getElementById('userPanel');
+
+        if (tab === 'admin') {
+            adminBtn.classList.add('active');
+            userBtn.classList.remove('active');
+            adminPanel.classList.add('active');
+            userPanel.classList.remove('active');
+        } else {
+            userBtn.classList.add('active');
+            adminBtn.classList.remove('active');
+            userPanel.classList.add('active');
+            adminPanel.classList.remove('active');
+        }
+    }
+</script>
+{% endblock %}

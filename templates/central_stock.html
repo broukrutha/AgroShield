@@ -1,0 +1,685 @@
+{% extends "admin_base.html" %}
+{% block title %}Central Stock Management - Krishi Fertilizer Portal{% endblock %}
+
+{% block content %}
+<style>
+    :root {
+        --primary-glass: rgba(255, 255, 255, 0.98);
+        --accent-gov: #2F5FA7;
+        --secondary-gov: #3C78D8;
+        --bg-light: #F4F6F9;
+        --success-emerald: #10B981;
+        --danger-rose: #EF4444;
+        --warning-amber: #F59E0B;
+        --slate-soft: #F4F6F9;
+    }
+
+    .cs-container {
+        animation: fadeIn 0.4s ease-out;
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(10px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ── Header ─────────────────────────────────── */
+    .ch-header {
+        background: linear-gradient(135deg, #1E3A5F 0%, #2F5FA7 100%);
+        border: none;
+        border-radius: 20px;
+        padding: 32px;
+        color: white;
+        margin-bottom: 32px;
+        box-shadow: 0 10px 30px rgba(47, 95, 167, 0.2);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .ch-header::after {
+        content: '';
+        position: absolute;
+        top: -50%;
+        right: -10%;
+        width: 300px;
+        height: 300px;
+        background: radial-gradient(circle, rgba(255,255,255,0.05) 0%, transparent 70%);
+        pointer-events: none;
+    }
+
+    .ch-title {
+        font-family: 'Outfit', sans-serif;
+        font-size: 2rem;
+        font-weight: 800;
+        margin: 0;
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        color: white;
+    }
+
+    .ch-title i {
+        color: #F4B400; /* Saffron icon accent */
+        filter: drop-shadow(0 0 10px rgba(244, 180, 0, 0.3));
+    }
+
+    .ch-subtitle {
+        font-size: 1rem;
+        opacity: 0.85;
+        font-weight: 500;
+        margin-top: 4px;
+        color: rgba(255, 255, 255, 0.9);
+    }
+
+    /* ── Table & Search Section ────────────────── */
+    .ch-table-card {
+        background: white;
+        border-radius: 20px;
+        border: 1px solid #F1F5F9;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.03);
+        overflow: hidden;
+    }
+
+    .ch-table-header {
+        padding: 24px 32px;
+        background: var(--slate-soft);
+        border-bottom: 1px solid #F1F5F9;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .ch-table-title {
+        font-family: 'Outfit', sans-serif;
+        font-size: 1.2rem;
+        font-weight: 800;
+        color: #1E1B4B;
+    }
+
+    .ch-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    .ch-table th {
+        text-align: left;
+        padding: 16px 32px;
+        background: var(--slate-soft);
+        color: #64748B;
+        font-weight: 700;
+        font-size: 0.85rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .ch-table td {
+        padding: 16px 32px;
+        border-bottom: 1px solid #F1F5F9;
+        font-size: 0.95rem;
+        color: #475569;
+    }
+
+    .ch-table tr:hover td {
+        background: var(--slate-soft);
+    }
+
+    .village-badge {
+        background: #EEF2FF;
+        color: var(--accent-indigo);
+        padding: 4px 10px;
+        border-radius: 8px;
+        font-weight: 700;
+        font-size: 0.85rem;
+    }
+
+    /* ── Filters ────────────────────────────────── */
+    .search-filter-group {
+        display: flex;
+        gap: 16px;
+        align-items: center;
+    }
+
+    .season-filter-group {
+        display: flex;
+        background: #F1F5F9;
+        padding: 4px;
+        border-radius: 30px;
+        gap: 2px;
+    }
+
+    .season-pill {
+        border: none;
+        background: transparent;
+        padding: 6px 16px;
+        border-radius: 25px;
+        font-family: 'Outfit', sans-serif;
+        font-size: 0.75rem;
+        font-weight: 700;
+        color: #64748B;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+
+    .season-pill.active {
+        background: var(--accent-gov);
+        color: white;
+        box-shadow: 0 4px 10px rgba(47, 95, 167, 0.2);
+    }
+
+    .search-box-container {
+        position: relative;
+    }
+
+    .search-box-container i {
+        position: absolute;
+        left: 12px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #94A3B8;
+    }
+
+    .search-input {
+        padding: 8px 12px 8px 36px;
+        border: 1px solid #E2E8F0;
+        border-radius: 30px;
+        font-family: 'Outfit', sans-serif;
+        font-size: 0.85rem;
+        outline: none;
+        width: 200px;
+        box-shadow: inset 0 2px 4px rgba(0,0,0,0.02);
+    }
+
+    /* ── Row Actions ────────────────────────────── */
+    .row-actions {
+        display: flex;
+        gap: 8px;
+    }
+
+    .action-btn {
+        width: 32px;
+        height: 32px;
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: all 0.2s;
+        border: none;
+        opacity: 0.4;
+    }
+
+    .unlocked .action-btn {
+        opacity: 1;
+    }
+
+    .edit-btn { background: #e0f2fe; color: #0369a1; }
+    .delete-btn { background: #fee2e2; color: #b91c1c; }
+
+    .action-btn:hover { transform: scale(1.1); }
+    .action-btn:disabled { cursor: not-allowed; opacity: 0.3; }
+
+    /* ── Security Lock Screen ───────────────────── */
+    .lock-overlay {
+        position: fixed;
+        top: 0; left: 0; right: 0; bottom: 0;
+        background: #F4F6F9;
+        z-index: 3000;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: flex-start;
+        padding-top: 0;
+        color: var(--accent-gov);
+        overflow-y: auto;
+    }
+
+    .lock-card {
+        background: white;
+        border: 1px solid #E2E8F0;
+        padding: 40px;
+        border-radius: 16px;
+        width: 100%;
+        max-width: 380px;
+        text-align: center;
+        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.08);
+        transition: transform 0.3s ease;
+    }
+
+    .lock-card:hover { border-color: var(--secondary-gov); }
+
+    .form-group { text-align: left; margin-bottom: 20px; }
+    .form-label { font-weight: 700; font-size: 0.75rem; color: #64748B; margin-bottom: 6px; display: block; letter-spacing: 0.5px; }
+    .lock-input { width: 100%; padding: 12px 14px; border-radius: 10px; background: #F8FAFB; border: 1.5px solid #F1F5F9; color: var(--accent-gov); outline: none; transition: all 0.2s; box-sizing: border-box; font-family: inherit; font-size: 0.9rem; }
+    .lock-input:focus { border-color: var(--accent-gov); background: white; box-shadow: 0 4px 12px rgba(47, 95, 167, 0.1); }
+    
+    /* ── Modal ──────────────────────────────────── */
+    .modal-overlay {
+        position: fixed;
+        top: 0; left: 0; right: 0; bottom: 0;
+        background: rgba(15, 23, 42, 0.6);
+        backdrop-filter: blur(8px);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        z-index: 2000;
+    }
+
+    .modal-card { background: white; border-radius: 24px; padding: 32px; width: 100%; max-width: 450px; }
+    .modal-input { width: 100%; padding: 12px; border-radius: 10px; border: 1px solid #E2E8F0; outline: none; margin-bottom: 15px; font-family: 'Outfit'; }
+
+    /* ── Status Bar ─────────────────────────────── */
+    .security-badge {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        background: rgba(255, 255, 255, 0.1);
+        padding: 8px 16px;
+        border-radius: 50px;
+        font-size: 0.75rem;
+        font-weight: 700;
+    }
+
+    .security-badge.unlocked {
+        background: rgba(16, 185, 129, 0.2);
+        color: #fff;
+    }
+
+    /* ── Government Top Bar (from Login) ────────── */
+    .gov-bar {
+        background-color: #2F5FA7;
+        color: #FFFFFF;
+        text-align: center;
+        padding: 8px 12px;
+        font-size: 0.8rem;
+        font-weight: 500;
+        letter-spacing: 0.5px;
+        width: 100%;
+        box-sizing: border-box;
+    }
+
+    /* ── Portal Footer (from Login) ──────────────── */
+    .uf-footer {
+        background: linear-gradient(135deg, #1E3A5F, #2F5FA7);
+        color: #fff;
+        text-align: center;
+        padding: 20px 24px;
+        font-size: 0.8rem;
+        width: 100%;
+        box-sizing: border-box;
+        margin-top: auto;
+    }
+
+    .uf-footer-sub {
+        color: rgba(255, 255, 255, 0.55);
+        font-size: 0.72rem;
+        margin-top: 4px;
+    }
+</style>
+
+<div class="cs-container">
+    <!-- Security Lock Screen -->
+    <div id="managementLock" class="lock-overlay">
+        <!-- Gov Bar Header -->
+        <div class="gov-bar">
+            भारत सरकार | Government of India — Krishi Fertilizer Portal
+        </div>
+
+        <div class="lock-card" style="margin-top: 10vh; margin-bottom: 40px;">
+            <div style="margin-bottom: 20px;">
+                <img src="{{ url_for('static', filename='gov-logo.png') }}" alt="Gov India Logo"
+                    style="height: 100px; width: auto; object-fit: contain;">
+            </div>
+            <h2 style="font-family: 'Plus Jakarta Sans', sans-serif; font-size: 1.5rem; font-weight: 800; margin-bottom: 6px; color: var(--accent-gov); letter-spacing: -0.5px;">Krishi Fertilizer Portal</h2>
+            <p style="font-size: 0.85rem; color: #64748B; margin-bottom: 32px; font-weight: 500;">Enter management credentials</p>
+            
+            <div class="form-group">
+                <label class="form-label">MANAGEMENT PIN</label>
+                <input type="password" id="managerPin" class="lock-input" placeholder="e.g. 123456">
+            </div>
+            <div class="form-group">
+                <label class="form-label">SECURITY PASSWORD</label>
+                <input type="password" id="managerPass" class="lock-input" placeholder="Enter your password">
+            </div>
+
+            <button onclick="unlockControls()" style="width: 100%; padding: 14px; background: var(--accent-gov); color: white; border: none; border-radius: 10px; font-weight: 800; font-size: 0.95rem; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; transition: all 0.2s; box-shadow: 0 4px 12px rgba(47, 95, 167, 0.2);">
+                <i class="fa-solid fa-lock-open"></i> Unlock Master Hub
+            </button>
+        </div>
+
+        <!-- Portal Footer inside Lock Overlay -->
+        <div class="uf-footer">
+            &copy; 2026 Krishi Fertilizer Allocation Portal — Government of India Initiative
+            <div class="uf-footer-sub">Ministry of Agriculture & Farmers Welfare | Designed for equitable distribution of subsidized fertilizers</div>
+        </div>
+    </div>
+
+    <!-- Header Section -->
+    <div class="ch-header">
+        <div>
+            <h1 class="ch-title"><i class="fa-solid fa-warehouse"></i> Central Hub Management</h1>
+            <div class="ch-subtitle">Update regional allotments and coordinate global distribution.</div>
+        </div>
+        <div style="display: flex; gap: 16px; align-items: center;">
+            <div class="security-badge" id="securityStatus" style="color: var(--secondary-gov); background: white; border: 1px solid var(--secondary-gov);">
+                <i class="fa-solid fa-lock"></i> SYSTEM LOCKED
+            </div>
+            <button onclick="openAddModal()" id="addBtn" style="padding: 12px 24px; background: var(--accent-gov); color: white; border: none; border-radius: 8px; font-weight: 700; cursor: pointer; display: flex; align-items: center; gap: 8px; opacity: 0.5;" disabled>
+                <i class="fa-solid fa-circle-plus"></i> Add New Stock
+            </button>
+            <button onclick="confirmDeleteAll()" id="deleteAllBtn" style="padding: 12px 24px; background: var(--danger-rose); color: white; border: none; border-radius: 8px; font-weight: 700; cursor: pointer; display: flex; align-items: center; gap: 8px; opacity: 0.5;" disabled>
+                <i class="fa-solid fa-trash-can"></i> Delete All Stock
+            </button>
+        </div>
+    </div>
+
+    <!-- Master Table Card -->
+    <div class="ch-table-card">
+        <div class="ch-table-header">
+            <h3 class="ch-table-title">Inventory Master List</h3>
+            <div class="search-filter-group">
+                <!-- Season Filters -->
+                <div class="season-filter-group">
+                    <button class="season-pill" onclick="setCentralSeasonFilter('all', this)">All</button>
+                    <button class="season-pill" onclick="setCentralSeasonFilter('kharif', this)">Kharif</button>
+                    <button class="season-pill" onclick="setCentralSeasonFilter('rabi', this)">Rabi</button>
+                    <button class="season-pill" onclick="setCentralSeasonFilter('zaid', this)">Zaid</button>
+                </div>
+
+                <!-- Village Search -->
+                <div class="search-box-container">
+                    <i class="fa-solid fa-search"></i>
+                    <input type="text" id="villageSearch" onkeyup="filterRows()" placeholder="Search Village Center..." class="search-input">
+                </div>
+            </div>
+        </div>
+
+        <table class="ch-table" id="masterTable">
+            <thead>
+                <tr>
+                    <th>Village Center</th>
+                    <th>Crop Type</th>
+                    <th>Fertilizer Name</th>
+                    <th>Season</th>
+                    <th>Subsidized Quantity</th>
+                    <th>Management Actions</th>
+                </tr>
+            </thead>
+            <tbody id="tableBody">
+                {% for item in central_data %}
+                <tr class="stock-row" data-village="{{ item.village|lower }}" data-season="{{ item.season|lower }}">
+                    <td><span class="village-badge">{{ item.village }}</span></td>
+                    <td style="font-weight: 600; color: var(--accent-gov);">{{ item.crop_type }}</td>
+                    <td style="font-weight: 700;">{{ item.fertilizer }}</td>
+                    <td>
+                        <span style="font-size: 0.7rem; font-weight: 800; color: #94A3B8; text-transform: uppercase;">
+                            {{ item.season }}
+                        </span>
+                    </td>
+                    <td style="color: #1E1B4B; font-weight: 800;">{{ item.quantity }} Bags</td>
+                    <td>
+                        <div class="row-actions">
+                            <button 
+                                class="action-btn edit-btn manage-ctrl" 
+                                data-season="{{ item.season }}" 
+                                data-village="{{ item.village }}" 
+                                data-crop="{{ item.crop_type }}" 
+                                data-fertilizer="{{ item.fertilizer }}" 
+                                data-quantity="{{ item.quantity }}"
+                                disabled title="Edit Allocation">
+                                <i class="fa-solid fa-pen-nib"></i>
+                            </button>
+                            <button 
+                                class="action-btn delete-btn manage-ctrl" 
+                                data-season="{{ item.season }}" 
+                                data-village="{{ item.village }}" 
+                                data-crop="{{ item.crop_type }}" 
+                                data-fertilizer="{{ item.fertilizer }}"
+                                disabled title="Release Allocation">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+</div>
+
+<!-- Add/Edit Modal -->
+<div id="stockModal" class="modal-overlay">
+    <div class="modal-card">
+        <h3 style="font-family: 'Outfit'; font-size: 1.4rem; font-weight: 800; margin-bottom: 24px; color: var(--accent-gov);" id="modalHeading">Allocation Update</h3>
+        
+        <div class="form-group">
+            <label class="form-label" style="color: #64748B;">ASSIGNED SEASON</label>
+            <select id="modalSeason" class="modal-input">
+                <option value="Kharif">Kharif</option>
+                <option value="Rabi">Rabi</option>
+                <option value="Zaid">Zaid</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label class="form-label" style="color: #64748B;">VILLAGE CENTER</label>
+            <input type="text" id="modalVillage" class="modal-input" placeholder="Village Name">
+        </div>
+
+        <div class="form-group">
+            <label class="form-label" style="color: #64748B;">ASSIGNED CROP</label>
+            <select id="modalCrop" class="modal-input">
+                <option value="Rice">Rice</option>
+                <option value="Wheat">Wheat</option>
+                <option value="Cotton">Cotton</option>
+                <option value="Sugarcane">Sugarcane</option>
+                <option value="Maize">Maize</option>
+                <option value="Other">Other</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label class="form-label" style="color: #64748B;">FERTILIZER TYPE</label>
+            <select id="modalFert" class="modal-input">
+                <option value="Urea">Urea</option>
+                <option value="DAP">DAP</option>
+                <option value="MOP">MOP</option>
+                <option value="NPK Complex">NPK Complex</option>
+                <option value="SSP">SSP</option>
+                <option value="Chlorpyrifos 20 EC">Chlorpyrifos 20 EC</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label class="form-label" style="color: #64748B;">BATCH QUANTITY (BAGS)</label>
+            <input type="number" id="modalQty" class="modal-input" placeholder="0">
+        </div>
+
+        <div style="display: flex; gap: 10px; margin-top: 20px;">
+            <button onclick="closeModal()" style="flex: 1; padding: 12px; background: #F1F5F9; border: none; border-radius: 10px; font-weight: 700; color: #64748B; cursor: pointer;">Cancel</button>
+            <button onclick="saveStock()" style="flex: 1; padding: 12px; background: var(--accent-gov); border: none; border-radius: 10px; font-weight: 700; color: white; cursor: pointer;">Save Changes</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    let curPin = sessionStorage.getItem('cs_pin') || '', 
+        curPass = sessionStorage.getItem('cs_pass') || '';
+    let curSeason = 'all'; 
+    let hasInteracted = sessionStorage.getItem('cs_unlocked') === 'true';
+
+    // Auto-unlock if session exists
+    window.addEventListener('load', () => {
+        if (hasInteracted) {
+            const lock = document.getElementById('managementLock');
+            lock.style.display = 'none';
+            applyUnlockUI();
+            filterRows();
+        }
+    });
+
+    function applyUnlockUI() {
+        document.getElementById('securityStatus').classList.add('unlocked');
+        document.getElementById('securityStatus').innerHTML = '<i class="fa-solid fa-lock-open"></i> SYSTEM UNLOCKED';
+        document.getElementById('addBtn').disabled = false;
+        document.getElementById('addBtn').style.opacity = '1';
+        if(document.getElementById('deleteAllBtn')) {
+            document.getElementById('deleteAllBtn').disabled = false;
+            document.getElementById('deleteAllBtn').style.opacity = '1';
+        }
+        document.querySelectorAll('.manage-ctrl').forEach(b => b.disabled = false);
+        document.querySelectorAll('.cs-container').forEach(c => c.classList.add('unlocked'));
+    }
+
+    function unlockControls() {
+        const pin = document.getElementById('managerPin').value;
+        const pass = document.getElementById('managerPass').value;
+
+        if (pin === 'admin' && pass === '1234') {
+            curPin = pin; curPass = pass;
+            sessionStorage.setItem('cs_pin', pin);
+            sessionStorage.setItem('cs_pass', pass);
+            sessionStorage.setItem('cs_unlocked', 'true');
+            
+            const lock = document.getElementById('managementLock');
+            lock.style.opacity = '0';
+            setTimeout(() => lock.style.display = 'none', 500);
+
+            applyUnlockUI();
+            hasInteracted = true;
+            filterRows();
+        } else {
+            alert('Invalid Authorization. Access Denied.');
+        }
+    }
+
+    function setCentralSeasonFilter(s, el) {
+        curSeason = s.toLowerCase();
+        hasInteracted = true;
+        
+        // Remove active class from ALL season pills in this group
+        const group = el.closest('.season-filter-group');
+        group.querySelectorAll('.season-pill').forEach(b => b.classList.remove('active'));
+        el.classList.add('active');
+        
+        filterRows();
+    }
+
+    function filterRows() {
+        const query = document.getElementById('villageSearch').value.toLowerCase().trim();
+        const rows = document.querySelectorAll('.stock-row');
+        
+        if (query !== '') hasInteracted = true;
+
+        rows.forEach(row => {
+            const v = (row.getAttribute('data-village') || "").toLowerCase().trim();
+            const s = (row.getAttribute('data-season') || "").toLowerCase().trim();
+            
+            if (!hasInteracted) {
+                row.style.display = 'none';
+                return;
+            }
+
+            const matchesVillage = query === '' || v.includes(query);
+            const matchesSeason = curSeason === 'all' || s === curSeason;
+            
+            row.style.display = (matchesVillage && matchesSeason) ? '' : 'none';
+        });
+    }
+
+    document.addEventListener('DOMContentLoaded', filterRows);
+
+    document.addEventListener('click', (e) => {
+        const editBtn = e.target.closest('.edit-btn');
+        if (editBtn) {
+            const { season, village, crop, fertilizer, quantity } = editBtn.dataset;
+            openEditModal(season, village, crop, fertilizer, quantity);
+        }
+        const delBtn = e.target.closest('.delete-btn');
+        if (delBtn) {
+            const { season, village, crop, fertilizer } = delBtn.dataset;
+            confirmDelete(season, village, crop, fertilizer);
+        }
+    });
+
+    const modal = document.getElementById('stockModal');
+    function openAddModal() {
+        document.getElementById('modalHeading').textContent = 'New Allocation Entry';
+        ['modalSeason', 'modalVillage', 'modalCrop', 'modalFert'].forEach(i => document.getElementById(i).disabled = false);
+        document.getElementById('modalVillage').value = '';
+        document.getElementById('modalQty').value = '';
+        modal.style.display = 'flex';
+    }
+
+    function openEditModal(s, v, c, f, q) {
+        document.getElementById('modalHeading').textContent = 'Update Existing Allocation';
+        document.getElementById('modalSeason').value = s;
+        document.getElementById('modalVillage').value = v;
+        document.getElementById('modalCrop').value = c;
+        document.getElementById('modalFert').value = f;
+        document.getElementById('modalQty').value = q;
+        ['modalSeason', 'modalVillage', 'modalCrop', 'modalFert'].forEach(i => document.getElementById(i).disabled = true);
+        modal.style.display = 'flex';
+    }
+
+    function closeModal() { modal.style.display = 'none'; }
+
+    async function saveStock() {
+        const village = document.getElementById('modalVillage').value.trim();
+        const quantity = document.getElementById('modalQty').value;
+        const season = document.getElementById('modalSeason').value;
+        const crop = document.getElementById('modalCrop').value;
+        const fertilizer = document.getElementById('modalFert').value;
+
+        // Validation to prevent blank or invalid entries
+        if (!village) {
+            alert('Error: Please enter a Village Center name.');
+            return;
+        }
+        if (!quantity || quantity <= 0) {
+            alert('Error: Stock Quantity must be a positive number greater than 0.');
+            return;
+        }
+
+        const body = {
+            action: 'update', pin: curPin, password: curPass,
+            season: season,
+            village: village,
+            crop: crop,
+            fertilizer: fertilizer,
+            quantity: quantity
+        };
+        const resp = await fetch('/admin/api/manage-central-stock', {
+            method: 'POST', headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify(body)
+        });
+        const res = await resp.json();
+        if (res.success) location.reload(); else alert(res.error);
+    }
+
+    async function confirmDelete(s, v, c, f) {
+        if (!confirm(`Delete allotment of ${f} for ${c} in ${v}?`)) return;
+        const body = { action: 'delete', pin: curPin, password: curPass, season: s, village: v, crop: c, fertilizer: f };
+        const resp = await fetch('/admin/api/manage-central-stock', {
+            method: 'POST', headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify(body)
+        });
+        const res = await resp.json();
+        if (res.success) location.reload(); else alert(res.error);
+    }
+
+    async function confirmDeleteAll() {
+        if (!confirm("Are you sure you want to delete ALL village stock records? This action cannot be undone.")) return;
+        const body = { action: 'delete_all', pin: curPin, password: curPass };
+        const resp = await fetch('/admin/api/manage-central-stock', {
+            method: 'POST', headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify(body)
+        });
+        const res = await resp.json();
+        if (res.success) location.reload(); else alert(res.error);
+    }
+</script>
+{% endblock %}

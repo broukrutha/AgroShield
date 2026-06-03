@@ -1,0 +1,52 @@
+{
+    "Kharif": {
+        "Munipally": {
+            "Rice": {
+                "Urea": 497,
+                "DAP": 200,
+                "MOP": 150
+            },
+            "Cotton": {
+                "Urea": 400,
+                "DAP": 150,
+                "MOP": 100
+            },
+            "All": {
+                "Urea": 400,
+                "DAP": 150,
+                "MOP": 100
+            }
+        },
+        "armoor": {
+            "Rice": {
+                "DAP": 300
+            },
+            "All": {
+                "DAP": 300
+            }
+        },
+        "Hyderabad": {
+            "Rice": {
+                "Urea": 1000
+            },
+            "All": {
+                "Urea": 1000
+            }
+        },
+        "palakurthy": {
+            "Rice": {
+                "Urea": 999
+            }
+        }
+    },
+    "Rabi": {
+        "armoor": {
+            "Wheat": {
+                "Urea": 500
+            },
+            "All": {
+                "Urea": 500
+            }
+        }
+    }
+}

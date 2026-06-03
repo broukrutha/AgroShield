@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Krishi Fertilizer Portal — Government of India</title>
+    <meta name="description"
+        content="Krishi Fertilizer Allocation Portal: Fair distribution of subsidized fertilizers for every farmer.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body class="homepage-body">
+
+    <!-- TOP GOV BAR -->
+    <div class="hp-gov-bar">
+        <span>Government of India — Ministry of Agriculture & Farmers Welfare</span>
+    </div>
+
+    <!-- NAVBAR -->
+    <nav class="hp-navbar">
+        <div class="hp-navbar-inner">
+            <div class="hp-brand">
+                <div class="hp-brand-icon" style="display: flex; align-items: center;">
+                    <img src="{{ url_for('static', filename='gov-logo.png') }}" alt="Gov India Logo"
+                        style="height: 60px; width: auto; display: block;">
+                </div>
+                <div>
+                    <div class="hp-brand-name">Krishi Fertilizer Portal</div>
+                </div>
+            </div>
+            <div class="hp-nav-links">
+                <a href="#features">Features</a>
+                <a href="#fertilizers">Fertilizers</a>
+                <a href="{{ url_for('admin_central_stock') }}">Central Stock</a>
+                <a href="{{ url_for('login') }}" class="hp-login-btn" id="loginBtn">
+                    <i class="fa-solid fa-right-to-bracket"></i> Login
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- HERO SECTION -->
+    <section class="hp-hero">
+        <div class="hp-hero-bg-shapes">
+            <div class="hp-shape hp-shape-1"></div>
+            <div class="hp-shape hp-shape-2"></div>
+        </div>
+        <div style="max-width: 1280px; margin: 0 auto; position: relative;">
+
+            <div class="hp-hero-content" style="padding-top: 20px;">
+                <div class="hp-hero-badge">
+                    DIGITAL INDIA INITIATIVE
+                </div>
+                <h1 class="hp-hero-title">
+                    Fair Fertilizer<br>
+                    Allocation System
+                </h1>
+                <p class="hp-hero-desc">
+                    Ensuring every farmer gets their rightful share of subsidized fertilizers. No shortages.<br>
+                    No hoarding. Smart allocation based on your land area.
+                </p>
+                <div class="hp-hero-actions">
+                    <a href="{{ url_for('login') }}" class="hp-btn-primary">
+                        Get Started <i class="fa-solid fa-arrow-right"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- KEY FEATURES -->
+    <section class="hp-features" id="features">
+        <div class="hp-section-header">
+            <div class="hp-section-badge">Key Features</div>
+            <h2 class="hp-section-title">How the Portal Works</h2>
+        </div>
+        <div class="hp-features-grid">
+            <div class="hp-feature-card">
+                <div class="hp-feature-icon" style="background: linear-gradient(135deg, #2F5FA7, #3C78D8);">
+                    <i class="fa-solid fa-chart-column"></i>
+                </div>
+                <h3>Smart Allocation</h3>
+                <p>Fertilizer bags are allocated based on land area, ensuring fair distribution across all farmers.</p>
+            </div>
+            <div class="hp-feature-card">
+                <div class="hp-feature-icon" style="background: linear-gradient(135deg, #34A853, #2E7D32);">
+                    <i class="fa-solid fa-shield-halved"></i>
+                </div>
+                <h3>Government Subsidized</h3>
+                <p>Access Urea, DAP, MOP, NPK & SSP at subsidized rates under government schemes.</p>
+            </div>
+            <div class="hp-feature-card">
+                <div class="hp-feature-icon" style="background: linear-gradient(135deg, #3C78D8, #2F5FA7);">
+                    <i class="fa-solid fa-users"></i>
+                </div>
+                <h3>Village-Level Tracking</h3>
+                <p>Admins can track stock levels and manage farmer registrations at the village level.</p>
+            </div>
+            <div class="hp-feature-card">
+                <div class="hp-feature-icon" style="background: linear-gradient(135deg, #5C6BC0, #3F51B5);">
+                    <i class="fa-solid fa-comments"></i>
+                </div>
+                <h3>Complaint Resolution</h3>
+                <p>Farmers can raise complaints via text or audio and get timely resolution.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- SUBSIDIZED FERTILIZERS -->
+    <section class="hp-fertilizers" id="fertilizers">
+        <div class="hp-fertilizers-inner">
+            <h2 class="hp-section-title">Subsidized Fertilizers Available</h2>
+            <div class="hp-fert-list">
+                <div class="hp-fert-item">
+                    <div class="hp-fert-num" style="background: #E8F5E9; color: #2E7D32;">1</div>
+                    <div>
+                        <div class="hp-fert-name">Urea</div>
+                        <div class="hp-fert-desc">Nitrogen fertilizer for crop growth</div>
+                    </div>
+                </div>
+                <div class="hp-fert-item">
+                    <div class="hp-fert-num" style="background: #E3F2FD; color: #1565C0;">2</div>
+                    <div>
+                        <div class="hp-fert-name">DAP</div>
+                        <div class="hp-fert-desc">Diammonium Phosphate for soil nutrition</div>
+                    </div>
+                </div>
+                <div class="hp-fert-item">
+                    <div class="hp-fert-num" style="background: #FFF3E0; color: #E65100;">3</div>
+                    <div>
+                        <div class="hp-fert-name">MOP</div>
+                        <div class="hp-fert-desc">Muriate of Potash for root development</div>
+                    </div>
+                </div>
+                <div class="hp-fert-item">
+                    <div class="hp-fert-num" style="background: #F3E5F5; color: #7B1FA2;">4</div>
+                    <div>
+                        <div class="hp-fert-name">NPK Complex</div>
+                        <div class="hp-fert-desc">Balanced NPK for overall health</div>
+                    </div>
+                </div>
+                <div class="hp-fert-item">
+                    <div class="hp-fert-num" style="background: #FFF8E1; color: #F9A825;">5</div>
+                    <div>
+                        <div class="hp-fert-name">SSP</div>
+                        <div class="hp-fert-desc">Single Super Phosphate for phosphorus</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="hp-footer" id="about">
+        <div class="hp-footer-bottom">
+            <p>&copy; 2026 Krishi Fertilizer Allocation Portal — Government of India Initiative</p>
+            <p style="font-size:0.75rem; margin-top:4px;">Ministry of Agriculture & Farmers Welfare | Designed for
+                equitable distribution of subsidized fertilizers.</p>
+        </div>
+    </footer>
+
+</body>
+
+</html>

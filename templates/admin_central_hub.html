@@ -1,0 +1,337 @@
+{% extends "admin_base.html" %}
+{% block title %}Central Inventory Hub - Administrative Audit{% endblock %}
+
+{% block content %}
+<style>
+    .ch-header {
+        background: linear-gradient(135deg, #1e3a5f 0%, #305f9f 100%);
+        border-radius: 20px;
+        padding: 32px;
+        color: white;
+        margin-bottom: 32px;
+        box-shadow: 0 10px 30px rgba(30, 58, 95, 0.2);
+    }
+
+    .ch-title {
+        font-family: 'Outfit', sans-serif;
+        font-size: 2rem;
+        font-weight: 800;
+        margin: 0 0 8px;
+        display: flex;
+        align-items: center;
+        gap: 15px;
+    }
+
+    .ch-subtitle {
+        font-size: 1rem;
+        opacity: 0.9;
+        font-weight: 500;
+    }
+
+    /* ── Global Summary ────────────────────────── */
+    .ch-summary-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 20px;
+        margin-bottom: 32px;
+    }
+
+    .ch-stat-card {
+        background: white;
+        border-radius: 16px;
+        padding: 24px;
+        border: 1px solid #F1F5F9;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03);
+        text-align: center;
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .ch-stat-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 15px 30px rgba(30, 58, 95, 0.1);
+        border-color: #E2E8F0;
+    }
+
+    .ch-stat-name {
+        font-size: 0.8rem;
+        font-weight: 800;
+        color: #64748B;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        margin-bottom: 8px;
+    }
+
+    .ch-stat-val {
+        font-family: 'Outfit', sans-serif;
+        font-size: 2rem;
+        font-weight: 800;
+        color: #1E1B4B;
+        line-height: 1;
+    }
+
+    .ch-stat-sub {
+        font-size: 0.75rem;
+        color: #94A3B8;
+        font-weight: 600;
+        margin-top: 4px;
+    }
+
+    /* ── Detailed Table ────────────────────────── */
+    .ch-table-card {
+        background: white;
+        border-radius: 20px;
+        padding: 0;
+        border: 1px solid #F1F5F9;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.03);
+        overflow: hidden;
+    }
+
+    .ch-table-header {
+        padding: 24px 32px;
+        background: #F8FAFC;
+        border-bottom: 1px solid #F1F5F9;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .ch-table-title {
+        font-family: 'Outfit', sans-serif;
+        font-size: 1.2rem;
+        font-weight: 800;
+        color: #1E1B4B;
+    }
+
+    .ch-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    .ch-table th {
+        text-align: left;
+        padding: 16px 32px;
+        background: #F8FAFC;
+        color: #64748B;
+        font-weight: 700;
+        font-size: 0.85rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .ch-table td {
+        padding: 16px 32px;
+        border-bottom: 1px solid #F1F5F9;
+        font-size: 0.95rem;
+        color: #334155;
+    }
+
+    .ch-table tr:hover td {
+        background: #F8FAFC;
+    }
+
+    .village-badge {
+        background: #EEF2FF;
+        color: #4338CA;
+        padding: 4px 10px;
+        border-radius: 8px;
+        font-weight: 700;
+        font-size: 0.85rem;
+    }
+
+    .percent-bar-container {
+        width: 100px;
+        height: 6px;
+        background: #E2E8F0;
+        border-radius: 10px;
+        overflow: hidden;
+        margin-top: 6px;
+    }
+
+    .percent-bar-fill {
+        height: 100%;
+        background: linear-gradient(90deg, #10b981 0%, #059669 100%);
+        border-radius: 10px;
+        box-shadow: 0 2px 4px rgba(16, 185, 129, 0.3);
+    }
+
+    .ch-table tr {
+        transition: all 0.2s ease;
+    }
+
+    .ch-table tr:hover td {
+        background: #F8FAFC;
+        transform: scale(1.002);
+    }
+</style>
+
+<div class="ch-header">
+    <h1 class="ch-title"><i class="fa-solid fa-building-shield"></i> Central Authority Hub</h1>
+    <div class="ch-subtitle">Consolidated master view of all regional fertilizer inventory and distribution.</div>
+</div>
+
+<!-- Global Inventory Summary -->
+<div class="ch-summary-grid">
+    {% for stat in global_stock %}
+    <div class="ch-stat-card">
+        <div class="ch-stat-name">{{ stat.pesticide_name }}</div>
+        <div class="ch-stat-val">{{ stat.remaining|int }}</div>
+        <div class="ch-stat-sub">Total Available Bags</div>
+        <div class="percent-bar-container" style="margin: 12px auto 0;">
+            {% set p = (stat.remaining / stat.total * 100)|round|int if stat.total > 0 else 0 %}
+            <div class="percent-bar-fill" style="width: {{ p }}%;"></div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<!-- Detailed Master Table -->
+<div class="ch-table-card">
+    <div class="ch-table-header">
+        <h3 class="ch-table-title">Master Regional Inventory Audit</h3>
+        <div style="display: flex; gap: 20px; align-items: center;">
+            <!-- Season Filter Pills -->
+            <div class="season-filter-group" id="seasonFilters">
+                <button class="season-pill active" onclick="setAdminSeasonFilter('all', this)">All</button>
+                <button class="season-pill" onclick="setAdminSeasonFilter('kharif', this)">Kharif</button>
+                <button class="season-pill" onclick="setAdminSeasonFilter('rabi', this)">Rabi</button>
+                <button class="season-pill" onclick="setAdminSeasonFilter('zaid', this)">Zaid</button>
+            </div>
+
+            <div style="position: relative;">
+                <i class="fa-solid fa-search"
+                    style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: #94A3B8;"></i>
+                <input type="text" id="villageFilter" onkeyup="filterStockTable()" placeholder="Search Village..."
+                    style="padding: 8px 12px 8px 36px; border: 1px solid #E2E8F0; border-radius: 30px; font-family: 'Outfit'; font-size: 0.85rem; outline: none; width: 180px; box-shadow: inset 0 2px 4px rgba(0,0,0,0.03);">
+            </div>
+            <div
+                style="font-size: 0.8rem; color: #64748B; font-weight: 700; background: #F1F5F9; padding: 6px 12px; border-radius: 20px;">
+                <i class="fa-solid fa-calendar-check"></i> <span id="reportingPeriodLabel">All Seasons</span>
+            </div>
+        </div>
+    </div>
+
+    <style>
+        .season-filter-group {
+            display: flex;
+            background: #F1F5F9;
+            padding: 4px;
+            border-radius: 30px;
+            gap: 2px;
+        }
+
+        .season-pill {
+            border: none;
+            background: transparent;
+            padding: 6px 16px;
+            border-radius: 25px;
+            font-family: 'Outfit', sans-serif;
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: #64748B;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .season-pill:hover {
+            color: #1e3a5f;
+        }
+
+        .season-pill.active {
+            background: white;
+            color: #1e3a5f;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+        }
+    </style>
+
+    <table class="ch-table">
+        <thead>
+            <tr>
+                <th>Village Center</th>
+                <th>Fertilizer</th>
+                <th>Season</th>
+                <th>Total Loaded</th>
+                <th>Booked / Sold</th>
+                <th>Current Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for stock in detailed_stock %}
+            <tr class="stock-row" data-village="{{ stock.village|lower }}" data-season="{{ stock.season|lower }}">
+                <td><span class="village-badge">{{ stock.village }}</span></td>
+                <td style="font-weight: 700;">{{ stock.pesticide_name }}</td>
+                <td><span style="font-size: 0.7rem; font-weight: 800; color: #94A3B8; text-transform: uppercase;">{{
+                        stock.season }}</span></td>
+                <td style="color: #64748B;">{{ stock.total_bags }} Bags</td>
+                <td style="font-weight: 600;">
+                    <span style="color: #EF4444;">{{ stock.booked_bags }}</span>
+                    <span style="color: #94A3B8; font-size: 0.8rem;"> Out</span>
+                </td>
+                <td>
+                    <div style="display: flex; align-items: center; gap: 10px;">
+                        <span style="font-weight: 800; color: #1E1B4B;">{{ stock.remaining_bags }} Units</span>
+                        {% if stock.remaining_bags == 0 %}
+                        <i class="fa-solid fa-circle-xmark" style="color: #EF4444;"></i>
+                        {% elif stock.remaining_bags <= 50 %} <i class="fa-solid fa-circle-exclamation"
+                            style="color: #F59E0B;"></i>
+                            {% else %}
+                            <i class="fa-solid fa-circle-check" style="color: #10B981;"></i>
+                            {% endif %}
+                    </div>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<div
+    style="margin-top: 32px; padding: 24px; background: #F8FAFC; border-radius: 16px; border: 1.5px dashed #E2E8F0; text-align: center;">
+    <div style="font-weight: 700; color: #64748B; font-size: 0.9rem; margin-bottom: 8px;">
+        <i class="fa-solid fa-lock"></i> Central Data Integrity Protocol
+    </div>
+    <p style="color: #94A3B8; font-size: 0.85rem; max-width: 600px; margin: 0 auto;"> This hub is the ONLY source for
+        global inventory auditing. Regional centers are restricted to read-only views of their respective segments to
+        prevent unauthorized modifications.</p>
+</div>
+
+</div>
+
+<script>
+    let currentAdminSeason = 'all';
+
+    function setAdminSeasonFilter(season, el) {
+        currentAdminSeason = season;
+        document.querySelectorAll('.season-pill').forEach(b => b.classList.remove('active'));
+        el.classList.add('active');
+        document.getElementById('reportingPeriodLabel').textContent = season === 'all' ? 'All Seasons' : season.toUpperCase() + ' Season';
+        filterStockTable();
+    }
+
+    function filterStockTable() {
+        let input = document.getElementById("villageFilter");
+        let filter = input.value.toLowerCase().trim();
+        let rows = document.querySelectorAll(".stock-row");
+
+        rows.forEach(row => {
+            let v = row.getAttribute('data-village');
+            let s = row.getAttribute('data-season');
+
+            let villageMatch = (filter === "" || v.includes(filter));
+            let seasonMatch = (currentAdminSeason === 'all' || s === currentAdminSeason);
+
+            if (villageMatch && seasonMatch) {
+                row.style.display = "";
+            } else {
+                row.style.display = "none";
+            }
+        });
+    }
+
+    // Initialize: Only show rows if village filter has something, 
+    // OR show all if you'd prefer (user requested "option for separate season also for search")
+    // I'll keep it so it shows All by default now for convenience since seasons are added.
+    document.addEventListener("DOMContentLoaded", function () {
+        filterStockTable();
+    });
+</script>
+{% endblock %}

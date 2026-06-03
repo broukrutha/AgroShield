@@ -1,0 +1,355 @@
+{% extends "admin_base.html" %}
+{% block title %}Regional Inventory Stats - Krishi Fertilizer Portal{% endblock %}
+
+{% block content %}
+<style>
+    /* ── Header ─────────────────────────────────── */
+    .st-header {
+        margin-bottom: 32px;
+    }
+
+    .st-title {
+        font-family: 'Outfit', sans-serif;
+        font-size: 1.85rem;
+        font-weight: 800;
+        color: #1E3A5F;
+        margin: 0 0 6px 0;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+    
+    .st-subtitle {
+        color: #64748B;
+        font-size: 1rem;
+        font-weight: 500;
+    }
+
+    /* ── Alignment Core ────────────────────────── */
+    .st-village-container {
+        display: flex;
+        flex-direction: column;
+        gap: 24px;
+    }
+
+    .st-village-card {
+        background: #ffffff;
+        border-radius: 16px;
+        padding: 24px;
+        border: 1px solid #f1f5f9;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.02);
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .st-village-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 12px 30px rgba(0, 0, 0, 0.06);
+        border-color: #e2e8f0;
+    }
+
+    .st-village-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+        padding-bottom: 12px;
+        border-bottom: 1px solid #f8fafc;
+    }
+
+    .st-village-name {
+        font-family: 'Outfit', sans-serif;
+        font-size: 1.3rem;
+        font-weight: 700;
+        color: #1e3a5f;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .st-village-name i {
+        color: #ef4444;
+        font-size: 1.1rem;
+        filter: drop-shadow(0 2px 4px rgba(239, 68, 68, 0.2));
+    }
+
+    /* ── Row-Based List (No Boxes) ──────────────── */
+    .st-inventory-row {
+        display: grid;
+        grid-template-columns: 200px 1fr 130px 110px;
+        align-items: center;
+        gap: 24px;
+        padding: 14px 18px;
+        border-bottom: 1px solid #f8fafc;
+        border-radius: 10px;
+        transition: all 0.2s ease;
+    }
+
+    .st-inventory-row:hover {
+        background-color: #f8fafc;
+        transform: scale(1.002);
+        box-shadow: 0 2px 8px rgba(0,0,0,0.02);
+    }
+
+    .st-inventory-row:last-child {
+        border-bottom: none;
+    }
+
+    .st-item-meta {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .st-item-icon {
+        width: 36px;
+        height: 36px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        font-size: 0.85rem;
+        font-family: 'Outfit';
+    }
+
+    .st-item-name {
+        font-weight: 600;
+        color: #1e3a5f;
+        font-size: 0.95rem;
+    }
+
+    /* Progress Track Alignment */
+    .st-progress-track {
+        height: 6px;
+        background: #f1f5f9;
+        border-radius: 6px;
+        overflow: hidden;
+        position: relative;
+    }
+
+    .st-progress-fill {
+        height: 100%;
+        border-radius: 6px;
+        transition: width 1s ease-in-out;
+        box-shadow: inset 0 -1px 2px rgba(0,0,0,0.1);
+    }
+
+    .st-qty-readout {
+        text-align: right;
+        font-family: 'Outfit', sans-serif;
+    }
+
+    .st-qty-num {
+        font-size: 1.1rem;
+        font-weight: 700;
+        color: #1A202C;
+        display: block;
+        line-height: 1.2;
+    }
+
+    .st-qty-label {
+        font-size: 0.65rem;
+        font-weight: 600;
+        color: #94A3B8;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    /* Status Pills */
+    .st-status-badge {
+        display: flex;
+        justify-content: center;
+    }
+
+    .st-pill {
+        padding: 5px 12px;
+        border-radius: 8px;
+        font-size: 0.72rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.6px;
+        white-space: nowrap;
+    }
+
+    /* Modern Dynamic Themes */
+    .pill-emerald { background: #dcfce7; color: #059669; }
+    .bg-emerald   { background: linear-gradient(90deg, #10b981 0%, #059669 100%); }
+    .icon-emerald { background: #ecfdf5; color: #059669; border: 1px solid #d1fae5; }
+
+    .pill-amber   { background: #fef3c7; color: #d97706; }
+    .bg-amber     { background: linear-gradient(90deg, #f59e0b 0%, #d97706 100%); }
+    .icon-amber   { background: #fffbeb; color: #d97706; border: 1px solid #fef3c7; }
+
+    .pill-rose    { background: #ffe4e6; color: #e11d48; }
+    .bg-rose      { background: linear-gradient(90deg, #f43f5e 0%, #e11d48 100%); }
+    .icon-rose    { background: #fff1f2; color: #e11d48; border: 1px solid #ffe4e6; }
+
+    .st-info-banner {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 16px;
+        padding: 24px;
+        margin-bottom: 32px;
+        display: flex;
+        align-items: center;
+        gap: 20px;
+    }
+
+    .st-btn-audit {
+        background: #ffffff;
+        color: #1e3a5f;
+        border: 1px solid #e2e8f0;
+        padding: 8px 16px;
+        border-radius: 12px;
+        font-weight: 700;
+        text-decoration: none;
+        font-size: 0.85rem;
+        transition: all 0.2s ease;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .st-btn-audit:hover {
+        background: #f1f5f9;
+        border-color: #cbd5e1;
+        transform: translateY(-1px);
+    }
+
+    @media (max-width: 900px) {
+        .st-inventory-row {
+            grid-template-columns: 140px 1fr 100px;
+            gap: 16px;
+        }
+        .st-status-badge { display: none; }
+    }
+
+    @media (max-width: 600px) {
+        .st-inventory-row {
+            grid-template-columns: 1fr auto;
+            gap: 12px;
+        }
+        .st-progress-track { grid-column: span 2; }
+    }
+</style>
+
+<div class="st-header">
+    <div style="display: flex; justify-content: space-between; align-items: center;">
+        <div>
+            <h1 class="st-title"><i class="fa-solid fa-layer-group"></i> Region Inventory HUD</h1>
+            <div class="st-subtitle">Synchronized regional stock reserves for the current agricultural cycle.</div>
+        </div>
+        <div style="text-align: right;">
+            <div style="background: #1e3a5f; color: #fff; padding: 10px 18px; border-radius: 14px; font-size: 0.85rem; font-weight: 700; display: inline-flex; align-items: center; gap: 10px;">
+                <i class="fa-solid fa-shield-halved"></i> Audit Lock Engaged
+            </div>
+            <div style="font-size: 0.75rem; color: #64748B; margin-top: 6px; font-weight: 600;">Managed by Central Authority</div>
+        </div>
+    </div>
+</div>
+
+<div class="st-info-banner">
+    <div style="width: 52px; height: 52px; background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 1.4rem; color: #3b82f6;">
+        <i class="fa-solid fa-lock-open"></i>
+    </div>
+    <div style="flex: 1;">
+        <div style="font-weight: 800; color: #1e3a5f; font-size: 1rem; margin-bottom: 2px;">Local Read-Only Access</div>
+        <div style="font-size: 0.9rem; color: #64748B;">Village admins can monitor stock levels but cannot modify them. For allocation changes, visit the master hub.</div>
+    </div>
+    <a href="{{ url_for('admin_central_hub') }}" class="st-btn-audit">
+        <i class="fa-solid fa-chart-line"></i> Master Hub
+    </a>
+</div>
+
+<div class="st-village-container">
+    {% if villages %}
+        {% for village_name, village_stocks in villages.items() %}
+        <div class="st-village-card">
+            <div class="st-village-header">
+                <div class="st-village-name">
+                    <i class="fa-solid fa-location-crosshairs"></i> {{ village_name }} Center
+                </div>
+                <div style="font-size: 0.75rem; font-weight: 800; color: #94A3B8; text-transform: uppercase;">Allocation Status</div>
+            </div>
+
+            <div class="st-inventory-list">
+                {% set target_list = [
+                    {'name': 'Urea', 'icon': 'U'},
+                    {'name': 'DAP', 'icon': 'D'},
+                    {'name': 'MOP', 'icon': 'M'},
+                    {'name': 'NPK Complex', 'icon': 'N'},
+                    {'name': 'SSP', 'icon': 'S'}
+                ] %}
+                
+                {% for target in target_list %}
+                    {% set cur_qty = namespace(val=0) %}
+                    {% for vs in village_stocks %}
+                        {% if vs.pesticide_name == target.name %}
+                            {% set cur_qty.val = vs.remaining_bags %}
+                        {% endif %}
+                    {% endfor %}
+
+                    {% set theme = 'emerald' %}
+                    {% set label_txt = 'Healthy' %}
+                    {% set p_raw = (cur_qty.val / 100 * 100)|round|int %}
+                    {% set p = p_raw if p_raw <= 100 else 100 %}
+
+                    {% if cur_qty.val == 0 %}
+                        {% set theme = 'rose' %}
+                        {% set label_txt = 'Depleted' %}
+                    {% elif cur_qty.val <= 30 %}
+                        {% set theme = 'amber' %}
+                        {% set label_txt = 'Minimum' %}
+                    {% endif %}
+
+                    <div class="st-inventory-row">
+                        <div class="st-item-meta">
+                            <div class="st-item-icon icon-{{ theme }}">{{ target.icon }}</div>
+                            <div class="st-item-name">{{ target.name }}</div>
+                        </div>
+                        <div class="st-progress-track">
+                            <div class="st-progress-fill bg-{{ theme }}" style="width: {{ p }}%;"></div>
+                        </div>
+                        <div class="st-qty-readout">
+                            <span class="st-qty-num">{{ cur_qty.val }}</span>
+                            <span class="st-qty-label">Bags Available</span>
+                        </div>
+                        <div class="st-status-badge">
+                            <span class="st-pill pill-{{ theme }}">{{ label_txt }}</span>
+                        </div>
+                    </div>
+                {% endfor %}
+
+                {# Extra / Dynamic items #}
+                {% for vs in village_stocks %}
+                    {% if vs.pesticide_name not in ['Urea', 'DAP', 'MOP', 'NPK Complex', 'SSP'] %}
+                    <div class="st-inventory-row">
+                        <div class="st-item-meta">
+                            <div class="st-item-icon" style="background: #f1f5f9; color: #475569;">?</div>
+                            <div class="st-item-name">{{ vs.pesticide_name }}</div>
+                        </div>
+                        <div class="st-progress-track">
+                            <div class="st-progress-fill" style="background: #475569; width: 50%;"></div>
+                        </div>
+                        <div class="st-qty-readout">
+                            <span class="st-qty-num">{{ vs.remaining_bags|int }}</span>
+                            <span class="st-qty-label">Bags Available</span>
+                        </div>
+                        <div class="st-status-badge">
+                            <span class="st-pill" style="background: #f1f5f9; color: #475569;">Special</span>
+                        </div>
+                    </div>
+                    {% endif %}
+                {% endfor %}
+            </div>
+        </div>
+        {% endfor %}
+    {% else %}
+        <div style="text-align: center; padding: 80px 40px; border: 2px dashed #e2e8f0; border-radius: 20px;">
+            <i class="fa-solid fa-folder-open fa-3x" style="color: #cbd5e1; margin-bottom: 20px;"></i>
+            <h2 style="font-family: 'Outfit'; color: #64748B;">No Distribution Records</h2>
+            <p style="color: #94A3B8;">Central Hub data has not been synced yet.</p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

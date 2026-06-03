@@ -1,0 +1,288 @@
+{% extends "user_base.html" %}
+
+{% block title %}Checkout | AgroShield Gateway{% endblock %}
+{% block page_title %}Administrative Settlement{% endblock %}
+
+{% block content %}
+<style>
+    .checkout-container {
+        display: flex;
+        justify-content: center;
+        padding: 5px 20px;
+        background-color: #F8FAFC;
+    }
+
+    .checkout-card {
+        background: #FFFFFF;
+        max-width: 440px;
+        width: 100%;
+        border-radius: 20px;
+        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.1);
+        border: 1px solid #E2E8F0;
+        overflow: hidden;
+        animation: slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .checkout-header {
+        background: linear-gradient(135deg, #1E3A5F 0%, #2F5FA7 100%);
+        padding: 15px 20px;
+        text-align: center;
+        color: white;
+        border-bottom: 4px solid #F4B400; /* Saffron accent */
+    }
+
+    .checkout-logo {
+        height: 60px;
+        margin-bottom: 5px;
+    }
+
+    .checkout-amount {
+        font-family: 'Outfit', sans-serif;
+        font-size: 2rem;
+        font-weight: 800;
+    }
+
+    .checkout-body {
+        padding: 20px 25px;
+    }
+
+    /* Settlement Summary */
+    .settlement-summary {
+        background: #F8FAFC;
+        border-radius: 12px;
+        padding: 12px 16px;
+        margin-bottom: 15px;
+        border: 1px solid #EDF2F7;
+    }
+
+    .summary-item {
+        display: flex;
+        justify-content: space-between;
+        font-size: 0.8rem;
+        margin-bottom: 5px;
+        color: #64748B;
+    }
+
+    .summary-total {
+        margin-top: 8px;
+        padding-top: 8px;
+        border-top: 1px solid #E2E8F0;
+        display: flex;
+        justify-content: space-between;
+        font-weight: 800;
+        color: #1E3A5F;
+        font-size: 0.95rem;
+    }
+
+    /* Real World Card Styling */
+    .digital-card {
+        background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+        border-radius: 14px;
+        padding: 20px;
+        color: white;
+        margin-bottom: 20px;
+        position: relative;
+        box-shadow: 0 15px 30px rgba(0,0,0,0.2);
+        overflow: hidden;
+    }
+
+    .digital-card::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        left: -50%;
+        width: 200%;
+        height: 200%;
+        background: radial-gradient(circle at center, rgba(255,255,255,0.05) 0%, transparent 70%);
+        transform: rotate(30deg);
+        pointer-events: none;
+    }
+
+    /* Removed Digital Card CSS */
+
+    /* Input Fields */
+    .field-label {
+        font-size: 0.7rem;
+        font-weight: 700;
+        color: #1E3A5F;
+        display: block;
+        margin-bottom: 5px;
+    }
+
+    .input-wrapper {
+        position: relative;
+        margin-bottom: 12px;
+    }
+
+    .input-wrapper i {
+        position: absolute;
+        left: 14px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #94A3B8;
+        font-size: 0.9rem;
+    }
+
+    .form-control-real {
+        width: 100%;
+        padding: 10px 14px 10px 38px;
+        border: 1px solid #CBD5E1;
+        border-radius: 8px;
+        font-size: 0.95rem;
+        font-weight: 600;
+        transition: all 0.2s;
+        background: #FFFFFF;
+    }
+
+    .form-control-real:focus {
+        border-color: #2F5FA7;
+        box-shadow: 0 0 0 3px rgba(47, 95, 167, 0.1);
+        outline: none;
+    }
+
+    .field-split {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 15px;
+    }
+
+    .settle-btn {
+        width: 100%;
+        padding: 14px;
+        background: linear-gradient(to right, #1E3A5F, #2F5FA7);
+        color: white;
+        border: none;
+        border-radius: 10px;
+        font-family: 'Outfit', sans-serif;
+        font-weight: 700;
+        font-size: 1rem;
+        cursor: pointer;
+        transition: all 0.3s;
+        margin-top: 5px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+    }
+
+    .settle-btn:hover {
+        filter: brightness(1.1);
+        transform: translateY(-1px);
+    }
+
+    /* Security Badges */
+    .security-flags {
+        display: flex;
+        justify-content: center;
+        gap: 15px;
+        margin-top: 15px;
+        opacity: 0.6;
+        font-size: 0.65rem;
+        font-weight: 700;
+        color: #64748B;
+    }
+
+    .flag-item { display: flex; align-items: center; gap: 4px; }
+    .flag-item i { color: #10B981; }
+
+    @keyframes slideUp {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Loading State */
+    .btn-loading {
+        pointer-events: none;
+        opacity: 0.8;
+    }
+
+    .spinner {
+        width: 18px;
+        height: 18px;
+        border: 3px solid rgba(255,255,255,0.3);
+        border-top-color: white;
+        border-radius: 50%;
+        animation: spin 0.8s linear infinite;
+        display: none;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+</style>
+
+<div class="checkout-container">
+    <div class="checkout-card">
+        <div class="checkout-header">
+            <img src="{{ url_for('static', filename='gov-logo.png') }}" class="checkout-logo">
+            <div class="checkout-amount">₹{{ amount }}</div>
+            <div style="font-size: 0.75rem; opacity: 0.8;">Ref #{{ booking.id }} | AgroShield Gateway</div>
+        </div>
+
+        <div class="checkout-body">
+            <div class="settlement-summary">
+                <div class="summary-item"><span>Allocation Details</span> <span>{{ booking.num_bags }} Bags × {{ booking.pesticide_name }}</span></div>
+                <div class="summary-total"><span>Total Settlement</span> <span>₹{{ amount }}</span></div>
+            </div>
+
+            <!-- QR Code Section -->
+            <div class="qr-container" style="text-align: center; margin: 20px 0;">
+                <p style="font-size: 0.8rem; color: #1E3A5F; font-weight: 600; margin-bottom: 10px;">Scan to Pay via UPI</p>
+                <img id="qrCode" src="{{ url_for('static', filename='my_qr.png') }}" style="width: 150px; height: 150px; border-radius: 10px; border: 2px solid #CBD5E1; transition: filter 0.5s;">
+                <p id="qrTimer" style="font-size: 0.75rem; color: #E11D48; margin-top: 10px; font-weight: 700;">QR Valid for: <span id="timeDisplay">60</span>s</p>
+            </div>
+
+            <form method="POST" action="{{ url_for('process_payment') }}" id="paymentForm" enctype="multipart/form-data">
+                <input type="hidden" name="booking_id" value="{{ booking.id }}">
+                <input type="hidden" name="amount" value="{{ amount }}">
+
+                <label class="field-label">UPLOAD PAYMENT SCREENSHOT</label>
+                <div class="input-wrapper">
+                    <i class="fa-solid fa-upload" style="top: 20px;"></i>
+                    <input type="file" name="payment_screenshot" class="form-control-real" accept="image/*" required style="padding: 10px 14px 10px 38px;">
+                </div>
+
+                <button type="submit" class="settle-btn" id="submitBtn">
+                    <div class="spinner" id="spinner"></div>
+                    <span id="btnText">COMPLETE PAYMENT</span>
+                </button>
+
+                <div class="security-flags">
+                    <div class="flag-item"><i class="fa-solid fa-shield-halved"></i> 256-BIT SSL</div>
+                    <div class="flag-item"><i class="fa-solid fa-circle-check"></i> UPI SECURED</div>
+                </div>
+
+                <a href="{{ url_for('user_booking') }}" style="display:block; text-align:center; margin-top:12px; color:#94A3B8; font-size:0.75rem; text-decoration:none; font-weight:700;">Cancel Transaction</a>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    let timeLeft = 60;
+    const timerDisplay = document.getElementById('timeDisplay');
+    const qrCode = document.getElementById('qrCode');
+    const form = document.getElementById('paymentForm');
+    
+    // Disable inputs when time is up
+    const countdown = setInterval(() => {
+        timeLeft--;
+        timerDisplay.textContent = timeLeft;
+        if (timeLeft <= 0) {
+            clearInterval(countdown);
+            qrCode.style.filter = "blur(8px)";
+            document.getElementById('qrTimer').textContent = "QR Code Expired. Please refresh to try again.";
+            document.getElementById('qrTimer').style.color = "#94A3B8";
+            document.getElementById('submitBtn').disabled = true;
+            document.getElementById('submitBtn').style.opacity = '0.5';
+        }
+    }, 1000);
+
+    form.onsubmit = function() {
+        document.getElementById('submitBtn').classList.add('btn-loading');
+        document.getElementById('btnText').textContent = 'VERIFYING...';
+        document.getElementById('spinner').style.display = 'block';
+    };
+</script>
+{% endblock %}
+/html>

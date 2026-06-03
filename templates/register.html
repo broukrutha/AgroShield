@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% block title %}Register{% endblock %}
+
+{% block public_content %}
+<div class="login-page">
+    <div class="login-left">
+        <div>
+            <div class="login-brand">
+                <div class="login-brand-icon" style="display: flex; align-items: center;">
+                    <img src="{{ url_for('static', filename='gov-logo.png') }}" alt="Gov India Logo"
+                        style="height: 80px; width: auto; display: block;">
+                </div>
+                <div class="login-brand-name">AgroShield</div>
+                <div class="login-brand-desc">Register as a farmer to get fair access to pesticides based on your land
+                    area. Join India's smart agricultural network.</div>
+            </div>
+        </div>
+    </div>
+    <div class="login-right register-right">
+        <div class="login-form-box register-form-box">
+            <div class="login-form-title">Farmer Registration</div>
+            <div class="login-form-sub">Fill in your details to register for AgroShield</div>
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+            {% for category, message in messages %}
+            <div class="custom-alert custom-alert-{{ category }}">{{ message }}</div>
+            {% endfor %}
+            {% endif %}
+            {% endwith %}
+
+            <form method="POST" action="{{ url_for('register') }}" novalidate>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+                    <div style="margin-bottom: 8px;">
+                        <label class="form-label">Full Name *</label>
+                        <input type="text" name="name" class="form-control" placeholder="Your full name" required
+                            style="width:100%; box-sizing: border-box;">
+                    </div>
+                    <div style="margin-bottom: 8px;">
+                        <label class="form-label">Phone Number *</label>
+                        <input type="tel" name="phone" class="form-control" placeholder="10-digit number" maxlength="10"
+                            required style="width:100%; box-sizing: border-box;">
+                    </div>
+                </div>
+
+                <div style="margin-bottom: 16px;">
+                    <label class="form-label">Password *</label>
+                    <input type="password" name="password" class="form-control" placeholder="Create a password" required
+                        style="width:100%; box-sizing: border-box;">
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+                    <div style="margin-bottom: 8px;">
+                        <label class="form-label">Village *</label>
+                        <input type="text" name="village" class="form-control" placeholder="Your village" required
+                            style="width:100%; box-sizing: border-box;">
+                    </div>
+                    <div style="margin-bottom: 8px;">
+                        <label class="form-label">District *</label>
+                        <input type="text" name="district" class="form-control" placeholder="Your district" required
+                            style="width:100%; box-sizing: border-box;">
+                    </div>
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+                    <div style="margin-bottom: 8px;">
+                        <label class="form-label">Land Area (Acres) *</label>
+                        <input type="number" name="land_area" class="form-control" placeholder="e.g. 2.5" step="0.1"
+                            min="0.1" required style="width:100%; box-sizing: border-box;">
+                    </div>
+                    <div style="margin-bottom: 8px;">
+                        <label class="form-label">Crop Type *</label>
+                        <select name="crop_type" required class="form-select"
+                            style="width:100%; box-sizing: border-box;">
+                            <option value="">-- Select Crop --</option>
+                            <option>Rice</option>
+                            <option>Cotton</option>
+                            <option>Wheat</option>
+                            <option>Sugarcane</option>
+                            <option>Maize</option>
+                            <option>Groundnut</option>
+                            <option>Sunflower</option>
+                            <option>Chilli</option>
+                            <option>Tomato</option>
+                            <option>Other</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div style="margin-bottom: 24px;">
+                    <label class="form-label">Calling PIN <small style="color:var(--text-light);font-weight:400;">(Optional)</small></label>
+                    <input type="text" name="pin" class="form-control" placeholder="4-6 digit PIN for Login & Voice" maxlength="6" pattern="\d{4,6}" style="width:100%; box-sizing: border-box;">
+                </div>
+
+                <button type="submit" class="btn btn-success"
+                    style="width:100%; font-size: 1.1rem; padding: 14px;">Register →</button>
+            </form>
+
+            <div class="login-switch">Already registered? <a href="{{ url_for('login') }}">Login here</a></div>
+        </div>
+    </div>
+</div>
+{% endblock %}

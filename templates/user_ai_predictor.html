@@ -1,0 +1,114 @@
+{% extends "user_base.html" %}
+{% block title %}AI Bag Predictor – AgroShield{% endblock %}
+{% block page_title %}AI Fertilizer Requirement Predictor{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    <!-- Left: Prediction Form -->
+    <div class="col-lg-6">
+        <div class="booking-form-card" style="height: 100%;">
+            <div class="booking-form-header">
+                <i class="fa-solid fa-brain" style="color:var(--primary-blue);"></i>
+                <div>
+                    <h4>Smart Analyzer</h4>
+                    <p style="font-size: 0.85rem; color:var(--text-light); margin-top:2px;">Get precision recommendations based on Gov/ICAR constraints.</p>
+                </div>
+            </div>
+
+            <form method="POST" action="{{ url_for('user_ai_predictor') }}">
+                <div class="booking-field-group">
+                    <label class="form-label">Fertilizer Type</label>
+                    <select name="fertilizer" class="form-select" required>
+                        <option value="Urea" {% if not prediction_result or prediction_result.fertilizer == 'Urea' %}selected{% endif %}>Urea (Nitrogen)</option>
+                        <option value="DAP" {% if prediction_result and prediction_result.fertilizer == 'DAP' %}selected{% endif %}>DAP (Di-Ammonium Phosphate)</option>
+                        <option value="MOP" {% if prediction_result and prediction_result.fertilizer == 'MOP' %}selected{% endif %}>MOP (Muriate of Potash)</option>
+                        <option value="NPK Complex" {% if prediction_result and prediction_result.fertilizer == 'NPK Complex' %}selected{% endif %}>NPK Complex</option>
+                        <option value="SSP" {% if prediction_result and prediction_result.fertilizer == 'SSP' %}selected{% endif %}>SSP (Single Super Phosphate)</option>
+                    </select>
+                </div>
+
+                <div class="booking-field-group">
+                    <label class="form-label">Land Area (Acres)</label>
+                    <input type="number" name="land_area" class="form-control" step="0.1" min="0.1"
+                        value="{{ prediction_result.land_area if prediction_result else current_user.land_area }}" required />
+                </div>
+
+                <div class="booking-field-group">
+                    <label class="form-label">Crop Name</label>
+                    <select name="crop_type" class="form-select" required>
+                        {% for crop in ['Rice','Cotton','Sugarcane','Wheat','Maize','Groundnut','Chilli','Tomato','Sunflower','Other'] %}
+                        <option value="{{ crop }}" 
+                            {% if prediction_result and prediction_result.crop_type == crop %}selected{% elif not prediction_result and crop == current_user.crop_type %}selected{% endif %}>
+                            {{ crop }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="booking-field-group">
+                    <label class="form-label">Season</label>
+                    <select name="season" class="form-select" required>
+                        <option value="kharif" {% if prediction_result and prediction_result.season.lower() == 'kharif' %}selected{% endif %}>Kharif (Monsoon)</option>
+                        <option value="rabi" {% if prediction_result and prediction_result.season.lower() == 'rabi' %}selected{% endif %}>Rabi (Winter)</option>
+                        <option value="zaid" {% if prediction_result and prediction_result.season.lower() == 'zaid' %}selected{% endif %}>Zaid (Summer)</option>
+                    </select>
+                </div>
+
+                <div style="margin-top: 24px;">
+                    <button type="submit" class="btn btn-primary" style="width: 100%; padding: 12px; font-weight: 600; font-size: 1.05rem; letter-spacing: 0.5px;">
+                        <i class="fa-solid fa-wand-magic-sparkles"></i> Calculate Ideal Requirement
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Right: Prediction Result & Gov Conditions -->
+    <div class="col-lg-6">
+        {% if prediction_result %}
+        <div class="card" style="background: linear-gradient(135deg, #F0FDF4 0%, #DCFCE7 100%); border: 1px solid #BBF7D0; margin-bottom: 24px;">
+            <div class="card-body" style="text-align: center; padding: 32px 20px;">
+                <div style="width: 64px; height: 64px; background: #22C55E; color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 28px; margin: 0 auto 16px;">
+                    <i class="fa-solid fa-check"></i>
+                </div>
+                <h3 style="color: #166534; font-family: 'Outfit'; font-weight: 700; margin-bottom: 8px;">Analysis Complete</h3>
+                <p style="color: #15803D; font-size: 0.95rem; line-height: 1.5; margin-bottom: 24px;">
+                    Based on standard Indian Council of Agricultural Research (ICAR) recommendations for 
+                    <strong>{{ prediction_result.land_area }} acres</strong> of <strong>{{ prediction_result.crop_type }}</strong> 
+                    in the <strong>{{ prediction_result.season }}</strong> season.
+                </p>
+                
+                <div style="background: white; border-radius: 12px; padding: 24px; box-shadow: 0 4px 12px rgba(22, 101, 52, 0.08);">
+                    <div style="font-size: 0.9rem; color: #4B5563; text-transform: uppercase; letter-spacing: 1px; font-weight: 700;">Recommended Action</div>
+                    <div style="font-size: 3.5rem; font-family: 'Outfit'; font-weight: 800; color: #166534; line-height: 1; margin: 8px 0;">
+                        {{ prediction_result.bags }} <span style="font-size: 1.25rem; font-weight: 600; color: #15803D;">Bags</span>
+                    </div>
+                    <div style="font-size: 0.95rem; color: #166534; font-weight: 600; margin-top: 4px;">of {{ prediction_result.fertilizer }}</div>
+                </div>
+                
+                <div style="margin-top: 24px;">
+                    <a href="{{ url_for('user_booking') }}" class="btn btn-success" style="padding: 10px 24px; border-radius: 30px; font-weight: 600;">
+                        Proceed to Booking <i class="fa-solid fa-arrow-right"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        <div class="booking-summary-card">
+            <div class="booking-summary-header">
+                <i class="fa-solid fa-landmark-dome"></i>
+                <h4>Govt & ICAR Guidelines</h4>
+            </div>
+            <div style="padding: 16px; font-size: 0.9rem; color: var(--text-color); line-height: 1.6;">
+                <p>To promote balanced fertilization and optimize soil health, predictions are strictly bounded by NPK consumption benchmarks:</p>
+                <ul style="padding-left: 20px; color: var(--text-light); margin-bottom: 0;">
+                    <li style="margin-bottom: 8px;"><strong>Base Limits:</strong> Typical requirement implies ~2.5 bags/acre for Urea, ~1.5 for DAP, and ~1.0 for MOP.</li>
+                    <li style="margin-bottom: 8px;"><strong>Crop Multipliers:</strong> Heavy crop feeders like Sugarcane and Rice receive slightly elevated caps compared to Wheat and Maize.</li>
+                    <li style="margin-bottom: 8px;"><strong>Soil Saturation Prevention:</strong> Unnecessarily high dosage risks nitrate leaching. Do not exceed the suggested quantity.</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

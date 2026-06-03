@@ -1,0 +1,164 @@
+{% extends "user_base.html" %}
+{% block title %}Stock Search – AgroShield{% endblock %}
+
+{% block content %}
+<style>
+    .user-stock-card {
+        background: #fff;
+        border-radius: 16px;
+        padding: 24px;
+        border: 1px solid #F1F5F9;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+        margin-top: 24px;
+    }
+
+    .user-stock-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+        padding-bottom: 12px;
+        border-bottom: 2px solid #F8FAFC;
+    }
+
+    .user-stock-title {
+        font-family: 'Outfit', sans-serif;
+        font-size: 1.15rem;
+        font-weight: 700;
+        color: #2F5FA7;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .st-inventory-row {
+        display: grid;
+        grid-template-columns: 180px 1fr 140px 100px;
+        align-items: center;
+        gap: 20px;
+        padding: 14px 18px;
+        border-bottom: 1px solid #f8fafc;
+        border-radius: 10px;
+        transition: all 0.2s ease;
+    }
+
+    .st-inventory-row:hover {
+        background: #F8FAFC;
+    }
+
+    .st-inventory-row:last-child {
+        border-bottom: none;
+    }
+
+    .st-item-meta {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .st-item-name {
+        font-weight: 600;
+        color: #1e3a5f;
+        font-size: 0.95rem;
+    }
+
+    .st-progress-track {
+        height: 8px;
+        background: #f1f5f9;
+        border-radius: 6px;
+        overflow: hidden;
+    }
+
+    .st-progress-fill {
+        height: 100%;
+        border-radius: 6px;
+        transition: width 0.3s ease;
+    }
+
+    .st-qty-readout {
+        text-align: right;
+    }
+
+    .st-qty-num {
+        font-size: 1rem;
+        font-weight: 700;
+        color: #1A202C;
+        display: block;
+    }
+
+    .st-qty-label {
+        font-size: 0.62rem;
+        font-weight: 700;
+        color: #94A3B8;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .badge-pill {
+        padding: 4px 10px;
+        border-radius: 20px;
+        font-size: 0.7rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        white-space: nowrap;
+        text-align: center;
+    }
+</style>
+<div class="card"
+  style="padding:40px;text-align:center;background:linear-gradient(135deg, #F8FAFC, #EFF6FF);border:1px solid #DBEAFE;margin-bottom:24px;">
+  <h2 style="font-family:'Outfit';color:var(--primary-blue);margin-bottom:12px;"><i
+      class="fa-solid fa-magnifying-glass-location"></i> Check Pesticide Stock in Your Village</h2>
+  <p style="color:var(--text-muted);font-size:1.1rem;max-width:600px;margin:0 auto 32px auto;">Type your village name to
+    see what pesticides are currently available and how many bags are left.</p>
+
+  <!-- Village Search Box (RESTORED) -->
+  <div style="max-width:500px;margin:0 auto;position:relative;">
+    <input type="text" id="userVillageSearch" class="form-control"
+      style="padding:16px 24px 16px 48px;font-size:1.1rem;border-radius:30px;box-shadow:var(--shadow-md);"
+      placeholder="Type village name..." oninput="searchUserStock()" autocomplete="off" />
+    <i class="fa-solid fa-magnifying-glass"
+      style="position:absolute;left:20px;top:50%;transform:translateY(-50%);color:var(--text-light);font-size:1.2rem;"></i>
+  </div>
+
+  <!-- Season Selector -->
+  <div style="max-width:500px;margin:24px auto 0 auto;display:flex;justify-content:center;gap:12px;flex-wrap:wrap;" id="seasonFilters">
+    <button class="season-filter-btn active" onclick="setSeasonFilter('all', this)">All Seasons</button>
+    <button class="season-filter-btn" onclick="setSeasonFilter('kharif', this)">Kharif</button>
+    <button class="season-filter-btn" onclick="setSeasonFilter('rabi', this)">Rabi</button>
+    <button class="season-filter-btn" onclick="setSeasonFilter('zaid', this)">Zaid</button>
+  </div>
+</div>
+
+<style>
+  .season-filter-btn {
+    padding: 10px 24px;
+    border-radius: 30px;
+    background: #fff;
+    border: 1px solid #E2E8F0;
+    color: #64748B;
+    font-weight: 700;
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+  }
+  .season-filter-btn:hover {
+    border-color: #2F5FA7;
+    color: #2F5FA7;
+    background: #F8FAFC;
+  }
+  .season-filter-btn.active {
+    background: #2F5FA7;
+    color: #fff;
+    border-color: #2F5FA7;
+    box-shadow: 0 4px 12px rgba(47, 95, 167, 0.2);
+  }
+</style>
+
+<div id="userStockResults">
+  <div style="text-align:center;padding:40px;color:var(--text-muted);">
+    <i class="fa-solid fa-seedling fa-4x" style="opacity:0.1;margin-bottom:16px;display:block;"></i>
+    <p>Enter your village name above to see live stock</p>
+  </div>
+</div>
+{% endblock %}

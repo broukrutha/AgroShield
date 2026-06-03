@@ -1,0 +1,63 @@
+{% extends "user_base.html" %}
+{% block title %}My Bookings{% endblock %}
+
+{% block content %}
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:24px;">
+    <h2 style="font-family:'Outfit';color:var(--primary-blue);margin:0;"><i class="fa-solid fa-clock-rotate-left"></i>
+        My Booking History</h2>
+    <a href="{{ url_for('user_booking') }}" class="btn btn-primary"><i class="fa-solid fa-plus"></i> New Booking</a>
+</div>
+
+{% if request.args.get('payment') == 'success' %}
+<div class="custom-alert custom-alert-success"><i class="fa-solid fa-circle-check"></i> Payment successful! Your booking
+    is confirmed.</div>
+{% endif %}
+
+<div class="card p-0" style="overflow:hidden;">
+    <div class="table-wrapper">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Pesticide</th>
+                    <th>Bags</th>
+                    <th>Method</th>
+                    <th>Payment</th>
+                    <th>Status</th>
+                    <th>Date</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for b in bookings %}
+                <tr>
+                    <td>{{ loop.index }}</td>
+                    <td><strong color="var(--primary-blue)">{{ b.pesticide_name }}</strong></td>
+                    <td style="font-size:1.1rem;font-weight:700;">{{ b.num_bags }}</td>
+                    <td><span class="badge badge-{{ b.booking_method }}">{{ b.booking_method }}</span></td>
+                    <td>
+                        {% if b.payment_status == 'paid' %}
+                        <span class="badge badge-success"><i class="fa-solid fa-check"></i> Paid</span>
+                        {% else %}
+                        <span class="badge badge-warning">COD</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <span class="badge status-{{ b.status }}">{{ b.status }}</span>
+                    </td>
+                    <td style="font-size:0.85rem;color:var(--text-muted);">{{ b.created_at.strftime('%d %b %Y') }}</td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="7" style="text-align:center;padding:40px;color:var(--text-muted);">
+                        <i class="fa-solid fa-file-invoice fa-3x"
+                            style="opacity:0.2;margin-bottom:12px;display:block;"></i>
+                        <p style="margin:0;">No bookings yet. <a href="{{ url_for('user_booking') }}"
+                                style="color:var(--india-green);font-weight:600;">Make your first booking</a></p>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

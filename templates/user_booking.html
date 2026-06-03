@@ -1,0 +1,220 @@
+{% extends "user_base.html" %}
+{% block title %}Book Pesticide – AgroShield{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+  <!-- Left: Booking Form -->
+  <div class="col-lg-7">
+    <div class="booking-form-card">
+      <div class="booking-form-header">
+        <i class="fa-solid fa-box"></i>
+        <div>
+          <h4>Book Pesticide Bags</h4>
+          <div class="seasonal-status-header" style="font-size: 0.9rem; margin-top: 5px;">
+            <span class="status-item">Kharif: <strong id="statusKharif">{{ booked_kharif }} / {{ seasonal_allotment }}</strong></span> | 
+            <span class="status-item">Rabi: <strong id="statusRabi">{{ booked_rabi }} / {{ seasonal_allotment }}</strong></span> | 
+            <span class="status-item">Zaid: <strong id="statusZaid">{{ booked_zaid }} / {{ seasonal_allotment }}</strong></span>
+            <div style="font-size: 0.8rem; color: var(--text-light); margin-top: 2px;">
+              (Max {{ transaction_limit }} bags per booking)
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <form method="POST" action="{{ url_for('user_booking') }}" novalidate>
+        <!-- Dynamic Season Selection -->
+        <div class="booking-field-group">
+          <label class="form-label">Agricultural Season *</label>
+          <select name="season" id="seasonSelect" class="form-select" onchange="updateSeasonContent(this.value)">
+            <option value="kharif" {% if initial_season == 'kharif' %}selected{% endif %}>Kharif Season</option>
+            <option value="rabi" {% if initial_season == 'rabi' %}selected{% endif %}>Rabi Season</option>
+            <option value="zaid" {% if initial_season == 'zaid' %}selected{% endif %}>Zaid (Summer) Season</option>
+          </select>
+        </div>
+
+        <div class="booking-field-group">
+          <label class="form-label">Pesticide Name *</label>
+          <select name="pesticide_name" id="pesticideSelect" required class="form-select">
+            <option value="">-- Select Pesticide --</option>
+            {% for p in available_pesticides %}
+            <option value="{{ p.pesticide_name }}">{{ p.pesticide_name }} ({{ p.remaining_bags }} bags available)
+            </option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="booking-field-group">
+          <label class="form-label">Number of Bags *</label>
+          <input type="number" name="num_bags" id="numBagsInput" class="form-control" min="1"
+            max="{{ initial_quota }}" placeholder="Enter number of bags" required />
+          <div id="bagsWarning" class="form-text text-danger" style="display:none;margin-top:8px;"></div>
+          <div id="maxBagsAllowed" data-max="{{ initial_quota }}" style="display:none"></div>
+        </div>
+
+        <div class="booking-field-group">
+          <label class="form-label">Payment Method *</label>
+          <div class="booking-payment-grid">
+            <label class="booking-payment-option" for="payOnline">
+              <input class="booking-payment-radio" type="radio" name="payment_method_radio" id="payOnline"
+                value="online" onclick="selectPayment('online', this)">
+              <div class="booking-payment-content">
+                <i class="fa-solid fa-credit-card"></i>
+                <span>Online Payment</span>
+              </div>
+            </label>
+            <label class="booking-payment-option" for="payCOD">
+              <input class="booking-payment-radio" type="radio" name="payment_method_radio" id="payCOD" value="cod"
+                onclick="selectPayment('cod', this)" checked>
+              <div class="booking-payment-content">
+                <i class="fa-solid fa-money-bill-wave"></i>
+                <span>Cash on Delivery</span>
+              </div>
+            </label>
+          </div>
+          <input type="hidden" name="payment_method" id="paymentMethod" value="cod" />
+        </div>
+
+        <!-- Razorpay section (shown when online selected) -->
+        <div id="razorpaySection" style="display:none;" class="booking-field-group">
+          <div class="custom-alert custom-alert-info" style="margin:0;">
+            💳 You will be redirected to secure Razorpay payment after submitting the form.
+          </div>
+        </div>
+
+        <div class="booking-field-group">
+          <label class="form-label">Special Notes <small
+              style="color:var(--text-light);font-weight:400;">(optional)</small></label>
+          <textarea name="notes" rows="2" class="form-control"
+            placeholder="Any special requirement or note..."></textarea>
+        </div>
+
+        <div class="booking-actions">
+          <a href="{{ url_for('user_home') }}" class="btn btn-secondary">Cancel</a>
+          <button type="submit" class="btn btn-success">Confirm Booking ✓</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Right: AI Prediction + Info -->
+  <div class="col-lg-5">
+
+
+    <div class="booking-summary-card">
+      <div class="booking-summary-header">
+        <i class="fa-solid fa-id-card"></i>
+        <h4>Your Details Summary</h4>
+      </div>
+      <div class="booking-summary-list">
+        <div class="booking-summary-row">
+          <span class="booking-summary-label">Land Area</span>
+          <span class="booking-summary-value">{{ current_user.land_area }} acres</span>
+        </div>
+        <div class="booking-summary-row">
+          <span class="booking-summary-label">Crop</span>
+          <span class="booking-summary-value">{{ current_user.crop_type }}</span>
+        </div>
+        <div class="booking-summary-row">
+          <span class="booking-summary-label">Season</span>
+          <span class="booking-summary-value" id="summarySeason">{{ initial_season|title }}</span>
+        </div>
+        <div class="booking-summary-row">
+          <span class="booking-summary-label">Village</span>
+          <span class="booking-summary-value">{{ current_user.village }}</span>
+        </div>
+        <div class="booking-summary-row booking-summary-highlight">
+          <span class="booking-summary-label">Max Allowed Limit</span>
+          <span class="booking-summary-value" id="summaryMaxLimit" style="color:var(--icon-green);font-size:1.1rem;">{{ (current_user.land_area * 3.0)|int }} bags</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  let currentMaxQuota = {{ initial_quota }};
+
+  function selectPayment(method, el) {
+    document.getElementById('paymentMethod').value = method;
+    document.getElementById('razorpaySection').style.display = method === 'online' ? '' : 'none';
+    const options = document.querySelectorAll('.booking-payment-option');
+    options.forEach(o => o.classList.remove('selected'));
+    if (el) {
+       el.closest('.booking-payment-option').classList.add('selected');
+    }
+  }
+
+  // Handle Dynamic Season Update
+  async function updateSeasonContent(season) {
+    const pSelect = document.getElementById('pesticideSelect');
+    const summaryMax = document.getElementById('summaryMaxLimit');
+    const summarySeason = document.getElementById('summarySeason');
+    const numInput = document.getElementById('numBagsInput');
+    
+    // Loading State
+    pSelect.innerHTML = '<option value="">-- Synchronizing Stock... --</option>';
+    
+    try {
+      const response = await fetch(`/api/booking-data/${season}`);
+      const data = await response.json();
+      
+      if (data.status === 'success') {
+        currentMaxQuota = data.remaining_quota;
+        const allotment = data.seasonal_allotment || {{ (current_user.land_area * 3.0)|int }};
+        
+        // Update Summary UI
+        summarySeason.textContent = season.charAt(0).toUpperCase() + season.slice(1);
+        summaryMax.textContent = data.remaining_quota + ' bags';
+        
+        // Update All-Season Status Header
+        document.getElementById('statusKharif').textContent = `${data.booked.kharif} / ${allotment}`;
+        document.getElementById('statusRabi').textContent = `${data.booked.rabi} / ${allotment}`;
+        document.getElementById('statusZaid').textContent = `${data.booked.zaid} / ${allotment}`;
+        
+        // Update Input Limits (Transaction Cap)
+        numInput.max = currentMaxQuota;
+        
+        // Update Pesticide List
+        pSelect.innerHTML = '<option value="">-- Select Pesticide --</option>';
+        if (data.pesticides.length === 0) {
+           pSelect.innerHTML = '<option value="">❌ No stock for this village in this season</option>';
+        } else {
+          data.pesticides.forEach(p => {
+            const opt = document.createElement('option');
+            opt.value = p.name;
+            opt.textContent = `${p.name} (${p.remaining} bags available)`;
+            pSelect.appendChild(opt);
+          });
+        }
+      }
+    } catch (err) {
+      console.error('Failed to fetch seasonal data:', err);
+      pSelect.innerHTML = '<option value="">⚠️ Error loading stocks</option>';
+    }
+  }
+
+  // Initialize UI
+  document.addEventListener('DOMContentLoaded', () => {
+    const checkedOption = document.querySelector('.booking-payment-option input:checked');
+    if (checkedOption) {
+      checkedOption.closest('.booking-payment-option').classList.add('selected');
+    }
+  });
+
+  // Validate bag count
+  const bagInput_alt = document.getElementById('numBagsInput');
+  if (bagInput_alt) {
+    bagInput_alt.addEventListener('input', function () {
+      const warn = document.getElementById('bagsWarning');
+      if (parseInt(this.value) > currentMaxQuota) {
+        warn.textContent = 'Limit reached: Maximum ' + currentMaxQuota + ' bags allowed for this transaction.';
+        warn.style.display = 'block';
+      } else {
+        warn.style.display = 'none';
+      }
+    });
+  }
+</script>
+{% endblock %}

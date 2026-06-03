@@ -1,0 +1,261 @@
+{% extends "admin_base.html" %}
+{% block title %}Bookings{% endblock %}
+{% block page_title %}All Bookings{% endblock %}
+
+{% block content %}
+<style>
+    /* ── High-Tech Booking HUD Navigation ───────── */
+    .bk-nav-hud {
+        background: rgba(255, 255, 255, 0.7);
+        backdrop-filter: blur(12px);
+        border: 1px solid rgba(47, 95, 167, 0.15);
+        border-radius: 14px;
+        padding: 10px 16px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        box-shadow: 0 8px 24px rgba(30, 58, 95, 0.08);
+        margin-bottom: 28px;
+    }
+
+    .bk-nav-link {
+        padding: 10px 20px;
+        border-radius: 10px;
+        text-decoration: none;
+        font-family: 'Outfit', sans-serif;
+        font-weight: 700;
+        font-size: 0.85rem;
+        color: #64748B;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        border: 1px solid transparent;
+    }
+
+    .bk-nav-link i { font-size: 0.95rem; }
+
+    .bk-nav-link:hover {
+        background: #F1F5F9;
+        color: #1E3A5F;
+    }
+
+    .bk-nav-link.active {
+        background: linear-gradient(135deg, #1E3A5F 0%, #2F5FA7 100%);
+        color: #FFFFFF;
+        box-shadow: 0 4px 12px rgba(30, 58, 95, 0.2);
+    }
+
+    .btn-purge-all {
+        margin-left: auto;
+        padding: 10px 18px;
+        background: #FEF2F2;
+        color: #EF4444;
+        border: 1px solid #FEE2E2;
+        border-radius: 10px;
+        font-weight: 800;
+        font-size: 0.8rem;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        text-decoration: none;
+    }
+
+    .btn-purge-all:hover {
+        background: #EF4444;
+        color: #FFFFFF;
+        transform: translateY(-1px);
+    }
+
+    /* ── Precise Table Alignment ────────────────── */
+    .bk-table-container {
+        background: #FFFFFF;
+        border-radius: 16px;
+        border: 1px solid #F1F5F9;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.03);
+        overflow: hidden;
+    }
+
+    .data-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    .data-table thead th {
+        background: #F8FAFC;
+        padding: 18px 16px;
+        text-align: left;
+        font-size: 0.72rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        color: #64748B;
+        border-bottom: 2px solid #E2E8F0;
+        vertical-align: middle;
+    }
+
+    .data-table tbody tr {
+        border-bottom: 1px solid #F1F5F9;
+        transition: background 0.2s ease;
+    }
+
+    .data-table tbody tr:hover {
+        background-color: #F8FAFF;
+    }
+
+    .data-table td {
+        padding: 20px 16px;
+        font-size: 0.9rem;
+        color: #334155;
+        vertical-align: middle; /* 🔑 Row Alignment Fix */
+    }
+
+    .bk-sno { font-weight: 700; color: #94A3B8; width: 50px; }
+    .bk-date { width: 130px; font-weight: 700; color: #1E3A5F; font-size: 0.85rem; }
+    .bk-farmer { font-weight: 800; color: #2F5FA7; font-size: 0.9rem; min-width: 140px; }
+    .bk-phone { font-weight: 700; color: #64748B; font-size: 0.8rem; }
+
+    .bk-inventory {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-weight: 700;
+    }
+
+    .bk-pill-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 5px 12px;
+        border-radius: 20px;
+        font-size: 0.72rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    /* Status & Payment Badges */
+    .badge-paid { background: #ECFDF5; color: #10B981; border: 1px solid #D1FAE5; }
+    .badge-pending_pay { background: #FFFBEB; color: #D97706; border: 1px solid #FEF3C7; }
+    .badge-confirmed { background: #F0F9FF; color: #0EA5E9; border: 1px solid #E0F2FE; }
+    .badge-pesticide { background: #F1F5F9; color: #475569; border: 1px solid #E2E8F0; }
+
+    .btn-delete-record {
+        width: 38px;
+        height: 38px;
+        border-radius: 10px;
+        background: #F1F5F9;
+        color: #94A3B8;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border: none;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+
+    .btn-delete-record:hover {
+        background: #EF4444;
+        color: #FFFFFF;
+        transform: scale(1.1);
+    }
+</style>
+
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:28px;">
+    <h1 style="font-family:'Outfit'; font-weight: 800; color:#1E3A5F; margin:0; font-size: 1.8rem; display: flex; align-items: center; gap: 12px;">
+        <i class="fa-solid fa-boxes-stacked"></i> Booking Command Center
+    </h1>
+</div>
+
+<div class="bk-nav-hud">
+    <a href="{{ url_for('admin_bookings') }}" class="bk-nav-link {% if not request.args.get('method') %}active{% endif %}">
+        <i class="fa-solid fa-layer-group"></i> ALL DATA
+    </a>
+    <a href="?method=online" class="bk-nav-link {% if request.args.get('method')=='online' %}active{% endif %}">
+        <i class="fa-solid fa-globe"></i> ONLINE
+    </a>
+    <a href="?method=phone" class="bk-nav-link {% if request.args.get('method')=='phone' %}active{% endif %}">
+        <i class="fa-solid fa-headset"></i> PHONE
+    </a>
+    <a href="?method=telegram" class="bk-nav-link {% if request.args.get('method')=='telegram' %}active{% endif %}">
+        <i class="fa-brands fa-telegram"></i> TELEGRAM
+    </a>
+    <a href="?method=whatsapp" class="bk-nav-link {% if request.args.get('method')=='whatsapp' %}active{% endif %}">
+        <i class="fa-brands fa-whatsapp"></i> WHATSAPP
+    </a>
+
+    {% if bookings %}
+    <form method="POST" action="{{ url_for('admin_delete_all_bookings') }}" style="margin:0; margin-left: auto;" onsubmit="return confirm('CRITICAL: Purge ALL records? This restores village stock and cannot be reversed.');">
+        <button type="submit" class="btn-purge-all">
+            <i class="fa-solid fa-fire"></i> PURGE ALL RECORDS
+        </button>
+    </form>
+    {% endif %}
+</div>
+
+<div class="bk-table-container">
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th class="bk-sno">S.No</th>
+                <th class="bk-date">Booking Date</th>
+                <th>Farmer</th>
+                <th>Phone No</th>
+                <th>Inventory Details</th>
+                <th>Season</th>
+                <th style="text-align: center;">Payment</th>
+                <th style="text-align: center;">Booking Status</th>
+                <th style="text-align: center;">Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for b in bookings %}
+            <tr>
+                <td class="bk-sno">{{ loop.index }}</td>
+                <td class="bk-date">{{ b.created_at.strftime('%d-%m-%Y') }}</td>
+                <td class="bk-farmer">{{ b.farmer.name }}</td>
+                <td class="bk-phone">{{ b.farmer.phone }}</td>
+                <td>
+                    <div class="bk-inventory">
+                        <span class="bk-pill-badge badge-pesticide">{{ b.pesticide_name }}</span>
+                        <span style="color: #1E3A5F;">| {{ b.num_bags }} BAGS</span>
+                    </div>
+                </td>
+                <td style="font-weight: 700; color: #64748B; font-size: 0.8rem; text-transform: uppercase;">{{ b.season }}</td>
+                <td style="text-align: center;">
+                    {% if b.payment_status == 'paid' %}
+                    <span class="bk-pill-badge badge-paid"><i class="fa-solid fa-circle-check"></i> PAID</span>
+                    {% else %}
+                    <span class="bk-pill-badge badge-pending_pay"><i class="fa-solid fa-clock"></i> PENDING</span>
+                    {% endif %}
+                </td>
+                <td style="text-align: center;">
+                    <span class="bk-pill-badge badge-confirmed">
+                        <i class="fa-solid fa-shield-check"></i> {{ b.status|upper }}
+                    </span>
+                </td>
+                <td>
+                    <div style="display: flex; justify-content: center;">
+                        <form method="POST" action="{{ url_for('admin_delete_booking', id=b.id) }}" onsubmit="return confirm('Delete this record?');" style="margin:0;">
+                            <button type="submit" class="btn-delete-record" title="Purge Record">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </form>
+                    </div>
+                </td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="9" style="text-align: center; padding: 60px 20px;">
+                    <i class="fa-solid fa-folder-open fa-4x" style="color: #F1F5F9; margin-bottom: 20px;"></i>
+                    <h3 style="color: #94A3B8; font-family: 'Outfit';">No Booking Records Found</h3>
+                    <p style="color: #CBD5E1; font-size: 0.9rem;">No data matching your current filter criteria.</p>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

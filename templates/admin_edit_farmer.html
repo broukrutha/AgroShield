@@ -1,0 +1,318 @@
+{% extends "admin_base.html" %}
+{% block title %}Edit Identity - Krishi Fertilizer Portal{% endblock %}
+
+{% block content %}
+<style>
+  :root {
+    --primary-blue: #1e3a5f;
+    --accent-emerald: #10b981;
+    --accent-amber: #f59e0b;
+    --text-slate: #64748b;
+    --border-light: #f1f5f9;
+    --glass-bg: rgba(255, 255, 255, 0.95);
+  }
+
+  .st-reg-container {
+    max-width: 820px;
+    margin: 20px auto;
+    background: var(--glass-bg);
+    border-radius: 20px;
+    border: 1px solid var(--border-light);
+    box-shadow: 0 15px 40px rgba(30, 58, 95, 0.06);
+    overflow: hidden;
+    animation: fadeIn 0.5s ease-out;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .st-reg-header {
+    background: linear-gradient(135deg, #1e3a5f 0%, #2F5FA7 100%);
+    padding: 24px 32px;
+    color: white;
+    position: relative;
+  }
+
+  .st-reg-header::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0; width: 100%; height: 4px;
+    background: rgba(255,255,255,0.1);
+  }
+
+  .st-reg-title {
+    font-family: 'Outfit', sans-serif;
+    font-size: 1.45rem;
+    font-weight: 800;
+    margin: 0 0 4px 0;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .st-reg-subtitle {
+    font-size: 0.85rem;
+    opacity: 0.9;
+    font-weight: 500;
+  }
+
+  .st-reg-body {
+    padding: 32px;
+  }
+
+  .st-section-title {
+    font-size: 0.75rem;
+    font-weight: 800;
+    color: var(--text-slate);
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    margin-bottom: 24px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .st-section-title::after {
+    content: '';
+    height: 1px;
+    flex: 1;
+    background: var(--border-light);
+  }
+
+  .st-form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px 24px;
+    margin-bottom: 32px;
+  }
+
+  .st-input-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .st-label {
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--primary-blue);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .st-label i {
+    font-size: 0.8rem;
+    color: var(--text-slate);
+  }
+
+  .st-control {
+    width: 100%;
+    padding: 10px 14px;
+    background: #f8fafc;
+    border: 1.5px solid #edf2f7;
+    border-radius: 10px;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: #1e293b;
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    box-sizing: border-box;
+  }
+
+  .st-control:focus {
+    outline: none;
+    background: #fff;
+    border-color: #2F5FA7;
+    box-shadow: 0 0 0 4px rgba(47, 95, 167, 0.1);
+    transform: translateY(-1px);
+  }
+
+  .st-control::placeholder {
+    color: #94a3b8;
+    font-weight: 400;
+  }
+
+  /* Photo Update Zone */
+  .st-upload-zone {
+    grid-column: span 2;
+    background: #f1f5f9;
+    border: 2px dashed #cbd5e1;
+    border-radius: 16px;
+    padding: 24px;
+    text-align: center;
+    transition: all 0.3s ease;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .st-upload-zone:hover {
+    border-color: var(--primary-blue);
+    background: #ecfdf5;
+  }
+
+  .st-upload-icon {
+    font-size: 2rem;
+    color: #cbd5e1;
+    margin-bottom: 8px;
+    transition: all 0.3s ease;
+  }
+
+  .st-upload-text {
+    font-weight: 700;
+    color: #475569;
+    margin-bottom: 4px;
+  }
+
+  .st-upload-hint {
+    font-size: 0.8rem;
+    color: #94a3b8;
+  }
+
+  .st-file-input {
+    position: absolute;
+    top: 0; left: 0; width: 100%; height: 100%;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  .st-actions {
+    margin-top: 32px;
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+  }
+
+  .st-btn {
+    padding: 12px 28px;
+    border-radius: 12px;
+    font-weight: 700;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: 'Outfit', sans-serif;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    text-decoration: none;
+  }
+
+  .st-btn-secondary {
+    background: #f8fafc;
+    color: #64748b;
+    border: 1px solid #e2e8f0;
+  }
+
+  .st-btn-primary {
+    background: #1e3a5f;
+    color: white;
+    border: none;
+    box-shadow: 0 10px 20px rgba(30, 58, 95, 0.15);
+  }
+
+  .st-btn-primary:hover {
+    background: #2F5FA7;
+    transform: translateY(-2px);
+  }
+
+  @media (max-width: 700px) {
+    .st-form-grid { grid-template-columns: 1fr; }
+    .st-upload-zone { grid-column: span 1; }
+  }
+</style>
+
+<div class="st-reg-container">
+  <div class="st-reg-header">
+    <h2 class="st-reg-title">
+      <i class="fa-solid fa-user-pen"></i> 
+      Edit Farmer Details
+    </h2>
+    <div class="st-reg-subtitle">Update identity records and production parameters for <strong>{{ farmer.name }}</strong>.</div>
+  </div>
+
+  <div class="st-reg-body">
+    <form method="POST" enctype="multipart/form-data">
+      
+      <div class="st-section-title">Core Identity</div>
+      <div class="st-form-grid">
+        <div class="st-input-group">
+          <label class="st-label"><i class="fa-solid fa-user"></i> Full Name *</label>
+          <input type="text" name="name" class="st-control" value="{{ farmer.name }}" required />
+        </div>
+        <div class="st-input-group">
+          <label class="st-label"><i class="fa-solid fa-phone"></i> Mobile Number *</label>
+          <input type="text" name="phone" class="st-control" value="{{ farmer.phone }}" required />
+        </div>
+        <div class="st-input-group">
+          <label class="st-label"><i class="fa-solid fa-address-card"></i> Aadhaar Number</label>
+          <input type="text" name="aadhaar" class="st-control" value="{{ farmer.aadhaar or '' }}" maxlength="12" />
+        </div>
+        <div class="st-input-group">
+          <label class="st-label"><i class="fa-solid fa-lock"></i> Calling PIN (Optional)</label>
+          <input type="text" name="pin" class="st-control" placeholder="4-digit PIN" maxlength="4" value="{{ pin_value or '' }}" />
+        </div>
+      </div>
+
+      <div class="st-section-title">Location & Land</div>
+      <div class="st-form-grid">
+        <div class="st-input-group">
+          <label class="st-label"><i class="fa-solid fa-house-chimney"></i> Village *</label>
+          <input type="text" name="village" class="st-control" value="{{ farmer.village }}" required />
+        </div>
+        <div class="st-input-group">
+          <label class="st-label"><i class="fa-solid fa-map-location-dot"></i> District *</label>
+          <input type="text" name="district" class="st-control" value="{{ farmer.district }}" required />
+        </div>
+        <div class="st-input-group">
+          <label class="st-label"><i class="fa-solid fa-maximize"></i> Land Area (Acres) *</label>
+          <input type="number" name="land_area" class="st-control" value="{{ farmer.land_area }}" step="0.1" required />
+        </div>
+        <div class="st-input-group">
+          <label class="st-label"><i class="fa-solid fa-wheat-awn"></i> Crop Type *</label>
+          <select name="crop_type" class="st-control" required>
+            {% for crop in ['Rice', 'Wheat', 'Cotton', 'Sugarcane', 'Maize', 'Groundnut', 'Sunflower', 'Soybean', 'Chilli', 'Tomato', 'Other'] %}
+            <option value="{{ crop }}" {% if farmer.crop_type == crop %}selected{% endif %}>{{ crop }}</option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+
+      <div class="st-section-title">Biometric Update</div>
+      <div class="st-form-grid">
+        <div class="st-upload-zone" id="uploadZone">
+          <i class="fa-solid fa-camera-rotate st-upload-icon"></i>
+          <div class="st-upload-text">Update Reference Photo</div>
+          <div class="st-upload-hint">Current: {{ farmer.image_file or 'None' }}. Upload only to change.</div>
+          <input type="file" name="image_file" id="imageInput" class="st-file-input" accept="image/*" />
+        </div>
+      </div>
+
+      <div class="st-actions">
+        <a href="{{ url_for('admin_farmers') }}" class="st-btn st-btn-secondary">
+          <i class="fa-solid fa-xmark"></i> Cancel Change
+        </a>
+        <button type="submit" class="st-btn st-btn-primary">
+          <i class="fa-solid fa-floppy-disk"></i> Save Modifications
+        </button>
+      </div>
+
+    </form>
+  </div>
+</div>
+
+<script>
+  const input = document.getElementById('imageInput');
+  const zone = document.getElementById('uploadZone');
+  
+  input.addEventListener('change', function() {
+    if (this.files && this.files[0]) {
+      zone.querySelector('.st-upload-text').textContent = 'NEW: ' + this.files[0].name;
+      zone.querySelector('.st-upload-icon').style.color = '#10b981';
+      zone.style.background = '#f0fdf4';
+    }
+  });
+</script>
+{% endblock %}

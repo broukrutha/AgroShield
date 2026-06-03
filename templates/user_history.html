@@ -1,0 +1,112 @@
+{% extends "user_base.html" %}
+{% block title %}Booking History – AgroShield{% endblock %}
+
+{% block content %}
+<div class="section-card">
+    <div class="section-header">
+        <h3><i class="fa-solid fa-clock-rotate-left"></i> Your Booking History & Receipts</h3>
+    </div>
+    <div class="table-wrapper">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>S.No</th>
+                    <th>Date</th>
+                    <th>Pesticide</th>
+                    <th>Bags</th>
+                    <th>Season</th>
+                    <th>Method</th>
+                    <th>Payment</th>
+                    <th>Status</th>
+                    <th>Receipt</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for b in bookings %}
+                <tr>
+                    <td style="font-weight:600;color:var(--text-muted);">{{ loop.index }}</td>
+                    <td style="font-size:0.85rem;color:var(--text-muted);font-weight:600;">{{ b.created_at.strftime('%d %b %Y') }}</td>
+                    <td><strong style="color:var(--primary-blue);">{{ b.pesticide_name }}</strong></td>
+                    <td style="font-size:1.1rem;font-weight:700;">{{ b.num_bags }}</td>
+                    <td>{{ b.season | title }}</td>
+                    <td><span class="badge badge-{{ b.booking_method }}">{{ b.booking_method }}</span></td>
+                    <td>
+                        {% if b.payment_status == 'paid' %}
+                        <span class="badge status-confirmed"><i class="fa-solid fa-check"></i> Paid</span>
+                        {% else %}
+                        <span class="badge status-pending">{{ b.payment_method | upper }}</span>
+                        {% endif %}
+                    </td>
+                    <td><span class="badge status-{{ b.status }}">{{ b.status }}</span></td>
+                    <td>
+                        <button class="btn btn-secondary" style="font-size:0.75rem;padding:4px 10px;"
+                            onclick="printReceipt({{ b.id }}, '{{ b.pesticide_name }}', {{ b.num_bags }}, '{{ b.season }}', '{{ b.booking_method }}', '{{ b.status }}', '{{ b.created_at.strftime('%d %b %Y') }}')">
+                            <i class="fa-solid fa-download"></i>
+                        </button>
+                    </td>
+                    <td>
+                        <form action="{{ url_for('user_delete_booking', id=b.id) }}" method="POST" style="display:inline;" onsubmit="return confirm('Permanently delete this booking record?')">
+                            <button type="submit" class="btn btn-danger" style="font-size:0.7rem;padding:6px 10px;background:#B91C1C;border:none;border-radius:6px;box-shadow:0 2px 4px rgba(185,28,28,0.2);">
+                                <i class="fa-solid fa-trash-can" style="font-weight:900;"></i>
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="10" style="text-align:center;padding:40px;color:var(--text-muted);">
+                        <i class="fa-solid fa-inbox fa-3x" style="opacity:0.15;display:block;margin-bottom:12px;"></i>
+                        No bookings yet. <a href="{{ url_for('user_booking') }}">Make your first booking</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    function printReceipt(id, pesticide, bags, season, method, status, date) {
+        const w = window.open('', '_blank', 'width=420,height=600');
+        w.document.write(`
+    <html><head><title>Receipt #${id}</title>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; padding: 32px; color: #1A202C; }
+        .receipt { border: 2px solid #2F5FA7; border-radius: 12px; padding: 24px; max-width: 360px; margin: auto; }
+        .receipt-header { text-align: center; border-bottom: 2px dashed #E2E8F0; padding-bottom: 16px; margin-bottom: 16px; }
+        .receipt-header h2 { color: #2F5FA7; margin: 0 0 4px 0; font-size: 1.3rem; }
+        .receipt-header p { color: #718096; font-size: 0.85rem; margin: 0; }
+        .receipt-row { display: flex; justify-content: space-between; padding: 6px 0; font-size: 0.9rem; }
+        .receipt-row .label { color: #718096; }
+        .receipt-row .value { font-weight: 600; }
+        .receipt-footer { text-align: center; margin-top: 16px; padding-top: 16px; border-top: 2px dashed #E2E8F0; font-size: 0.8rem; color: #A0AEC0; }
+        .receipt-status { text-align: center; margin-top: 12px; padding: 8px; border-radius: 8px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; }
+        .status-confirmed { background: #C6F6D5; color: #22543D; }
+        .status-pending { background: #FEFCBF; color: #744210; }
+    </style>
+    </head><body>
+    <div class="receipt">
+        <div class="receipt-header">
+            <h2>🌾 AgroShield</h2>
+            <p>Booking Receipt</p>
+        </div>
+        <div class="receipt-row"><span class="label">Receipt #</span><span class="value">AGS-${String(id).padStart(5, '0')}</span></div>
+        <div class="receipt-row"><span class="label">Pesticide</span><span class="value">${pesticide}</span></div>
+        <div class="receipt-row"><span class="label">Bags</span><span class="value">${bags}</span></div>
+        <div class="receipt-row"><span class="label">Season</span><span class="value">${season}</span></div>
+        <div class="receipt-row"><span class="label">Booked Via</span><span class="value">${method}</span></div>
+        <div class="receipt-row"><span class="label">Date</span><span class="value">${date}</span></div>
+        <div class="receipt-status ${status === 'confirmed' ? 'status-confirmed' : 'status-pending'}">${status}</div>
+        <div class="receipt-footer">
+            Thank you for using AgroShield<br>
+            Government of India Initiative
+        </div>
+    </div>
+    <script>window.print();<\/script>
+    </body></html>`);
+    }
+</script>
+{% endblock %}

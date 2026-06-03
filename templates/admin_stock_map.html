@@ -1,0 +1,180 @@
+{% extends "admin_base.html" %}
+{% block title %}Stock Map – AgroShield{% endblock %}
+{% block page_title %}Village Stock Map{% endblock %}
+
+{% block content %}
+<!-- Legend Banner -->
+<div class="smap-legend-banner">
+    <div class="smap-legend-title">
+        <i class="fa-solid fa-map-location-dot"></i> Stock Status Overview
+    </div>
+    <div class="smap-legend-items">
+        <span class="smap-legend-chip smap-chip-green">
+            <span class="smap-legend-dot" style="background:var(--icon-green);"></span> Sufficient (&gt;50%)
+        </span>
+        <span class="smap-legend-chip smap-chip-yellow">
+            <span class="smap-legend-dot" style="background:var(--accent-yellow);"></span> Medium (20–50%)
+        </span>
+        <span class="smap-legend-chip smap-chip-red">
+            <span class="smap-legend-dot" style="background:var(--alert-red);"></span> Critical (≤20%)
+        </span>
+    </div>
+</div>
+
+{% if village_data %}
+<!-- Village Cards Grid -->
+<div class="smap-grid">
+    {% for village, data in village_data.items() %}
+    <div class="smap-card smap-status-{{ data.status }}">
+        <!-- Card Top Accent -->
+        <div class="smap-card-accent" style="background: {{ data.color }};"></div>
+
+        <!-- Card Header -->
+        <div class="smap-card-header">
+            <div class="smap-village-icon" style="background: {{ data.color }}20; color: {{ data.color }};">
+                <i class="fa-solid fa-location-dot"></i>
+            </div>
+            <div class="smap-village-info">
+                <h3 class="smap-village-name">{{ village }}</h3>
+                <span class="smap-status-badge" style="background: {{ data.color }}18; color: {{ data.color }};">
+                    {% if data.status == 'critical' %}
+                    <i class="fa-solid fa-triangle-exclamation"></i> Critical
+                    {% elif data.status == 'medium' %}
+                    <i class="fa-solid fa-circle-minus"></i> Medium
+                    {% else %}
+                    <i class="fa-solid fa-circle-check"></i> Sufficient
+                    {% endif %}
+                </span>
+            </div>
+            <div class="smap-pct-ring" style="--pct-color: {{ data.color }};">
+                <span class="smap-pct-value">{{ data.pct }}%</span>
+            </div>
+        </div>
+
+        <!-- Progress Bar -->
+        <div class="smap-progress-section">
+            <div class="smap-progress-track">
+                <div class="smap-progress-fill"
+                    style="width: {{ data.pct }}%; background: linear-gradient(90deg, {{ data.color }}, {{ data.color }}CC);">
+                </div>
+            </div>
+        </div>
+
+        <!-- Stats Row -->
+        <div class="smap-stats-row">
+            <div class="smap-stat-box">
+                <div class="smap-stat-num">{{ data.total }}</div>
+                <div class="smap-stat-lbl">Total Bags</div>
+            </div>
+            <div class="smap-stat-divider"></div>
+            <div class="smap-stat-box">
+                <div class="smap-stat-num" style="color: {{ data.color }};">{{ data.remaining }}</div>
+                <div class="smap-stat-lbl">Remaining</div>
+            </div>
+        </div>
+
+        <!-- Pesticide Items -->
+        <div class="smap-items-section">
+            <div class="smap-items-title"><i class="fa-solid fa-flask"></i> Pesticide Breakdown</div>
+            {% for item in data['items'] %}
+            {% set ipct = (item.remaining_bags / item.total_bags * 100)|int if item.total_bags > 0 else 0 %}
+            {% set icolor = '#E74C3C' if ipct <= 20 else '#F4B400' if ipct <=50 else '#34A853' %} <div
+                class="smap-item-row">
+                <div class="smap-item-info">
+                    <span class="smap-item-name">{{ item.pesticide_name }}</span>
+                    <span class="smap-item-count" style="color: {{ icolor }};">{{ item.remaining_bags }}/{{
+                        item.total_bags }}</span>
+                </div>
+                <div class="smap-item-bar">
+                    <div class="smap-item-fill" style="{{ 'width:%s%%; background:%s;'|format(ipct, icolor) }}">&nbsp;
+                    </div>
+                </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endfor %}
+</div>
+
+<!-- Nearby Village Search -->
+<div class="smap-search-card">
+    <div class="smap-search-header">
+        <div class="smap-search-icon-wrap">
+            <i class="fa-solid fa-magnifying-glass-location"></i>
+        </div>
+        <div>
+            <h3 class="smap-search-title">Search Nearby Village Stock</h3>
+            <p class="smap-search-desc">Find available stock in surrounding villages for emergency redistribution.</p>
+        </div>
+    </div>
+    <div class="smap-search-body">
+        <div class="smap-search-input-wrap">
+            <i class="fa-solid fa-search smap-search-input-icon"></i>
+            <input type="text" id="nearbyVillageInput" class="smap-search-input" placeholder="Type a village name..."
+                oninput="searchNearbyStock()">
+            <button class="smap-search-btn" type="button" onclick="searchNearbyStock()">
+                <i class="fa-solid fa-arrow-right"></i>
+            </button>
+        </div>
+        <div id="nearbyResults"></div>
+    </div>
+</div>
+
+{% else %}
+<!-- Empty State -->
+<div class="smap-empty">
+    <div class="smap-empty-icon">
+        <i class="fa-solid fa-map"></i>
+    </div>
+    <h3>No Stock Data Available</h3>
+    <p>Add stock to villages first to see the stock map visualization.</p>
+    <a href="{{ url_for('admin_stock') }}" class="btn btn-primary btn-lg">
+        <i class="fa-solid fa-plus"></i> Add Stock
+    </a>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    function searchNearbyStock() {
+        const village = document.getElementById('nearbyVillageInput').value.trim();
+        const resultsDiv = document.getElementById('nearbyResults');
+        if (village.length < 2) { resultsDiv.innerHTML = ''; return; }
+        fetch('/api/stock-search?village=' + encodeURIComponent(village))
+            .then(r => r.json())
+            .then(data => {
+                const results = data.results;
+                if (!results.length) {
+                    resultsDiv.innerHTML = '<div class="smap-no-results"><i class="fa-solid fa-circle-info"></i> No stock found for "' + village + '"</div>';
+                    return;
+                }
+                let html = '<div class="smap-results-grid">';
+                results.forEach(s => {
+                    const pct = s.total > 0 ? Math.round(s.remaining / s.total * 100) : 0;
+                    const color = pct <= 20 ? '#E74C3C' : pct <= 50 ? '#F4B400' : '#34A853';
+                    html += `
+                    <div class="smap-result-card">
+                        <div class="smap-result-top">
+                            <div class="smap-result-village">
+                                <i class="fa-solid fa-location-dot" style="color:var(--primary-blue);"></i>
+                                <strong>${s.village}</strong>
+                            </div>
+                            <span class="smap-result-pct" style="background:${color}18;color:${color};">${pct}%</span>
+                        </div>
+                        <div class="smap-result-name">${s.pesticide_name}</div>
+                        <div class="smap-result-meta">
+                            <span><i class="fa-solid fa-box"></i> ${s.remaining} / ${s.total} bags</span>
+                            <span><i class="fa-solid fa-indian-rupee-sign"></i> ${s.price}/bag</span>
+                        </div>
+                        <div class="smap-item-bar" style="margin-top:8px;">
+                            <div class="smap-item-fill" style="width:${pct}%;background:${color};">&nbsp;</div>
+                        </div>
+                    </div>`;
+                });
+                html += '</div>';
+                resultsDiv.innerHTML = html;
+            });
+    }
+</script>
+{% endblock %}

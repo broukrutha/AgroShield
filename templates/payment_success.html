@@ -1,0 +1,214 @@
+{% extends "user_base.html" %}
+{% block title %}Confirmation | AgroShield Gateway{% endblock %}
+
+{% block content %}
+<style>
+    .ps-wrapper {
+        display: flex;
+        justify-content: center;
+        padding: 0px;
+        background-color: #F8FAFC;
+        height: calc(100vh - 80px);
+        align-items: center;
+        overflow: hidden;
+    }
+
+    .ps-card {
+        background: #FFFFFF;
+        max-width: 440px; /* Matched Checkout Width */
+        width: 100%;
+        border-radius: 20px;
+        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.1);
+        border: 1px solid #E2E8F0;
+        overflow: hidden;
+        animation: slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    /* Checkout Mirror Header */
+    .ps-header {
+        background: #1E3A5F;
+        padding: 30px 20px 20px;
+        text-align: center;
+        color: white;
+        border-bottom: 4px solid #F4B400; /* Signature Yellow Strip */
+    }
+
+    .ps-logo {
+        height: 60px;
+        margin-bottom: 12px;
+    }
+
+    .ps-amount-display {
+        font-family: 'Outfit', sans-serif;
+        font-size: 3.2rem;
+        font-weight: 800;
+        margin: 0;
+        line-height: 1;
+    }
+
+    .ps-ref-info {
+        font-size: 0.85rem;
+        opacity: 0.8;
+        margin-top: 8px;
+        font-weight: 600;
+        letter-spacing: 0.5px;
+    }
+
+    /* Body matched to Allocation Details */
+    .ps-body {
+        padding: 25px;
+    }
+
+    .receipt-box {
+        background: #FFFFFF;
+        border: 1px solid #EDF2F7;
+        border-radius: 12px;
+        padding: 0;
+        margin-bottom: 25px;
+        overflow: hidden;
+    }
+
+    .receipt-header {
+        display: flex;
+        justify-content: space-between;
+        padding: 12px 15px;
+        background: #FFFFFF;
+        border-bottom: 1.5px solid #F1F5F9;
+        font-size: 0.85rem;
+        color: #64748B;
+        font-weight: 600;
+    }
+
+    .receipt-row {
+        display: flex;
+        justify-content: space-between;
+        padding: 15px;
+        align-items: center;
+    }
+
+    .receipt-label {
+        font-size: 1rem;
+        font-weight: 800;
+        color: #1E3A5F;
+    }
+
+    .receipt-value {
+        font-family: 'Outfit', sans-serif;
+        font-size: 1.2rem;
+        font-weight: 800;
+        color: #1E3A5F;
+    }
+
+    /* Verified Badge Matched to PCI Compliant Style */
+    .ps-verified-footer {
+        display: flex;
+        justify-content: center;
+        gap: 15px;
+        margin-bottom: 20px;
+        padding: 10px;
+        background: #ECFDF5;
+        border-radius: 10px;
+        border: 1px solid #D1FAE5;
+        color: #059669;
+        font-size: 0.85rem;
+        font-weight: 800;
+        text-transform: uppercase;
+    }
+
+    .ps-actions {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+    }
+
+    .ps-btn {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 10px 12px; /* Decreased vertical padding */
+        border-radius: 10px;
+        font-weight: 800;
+        font-size: 0.8rem; /* Decreased font size */
+        text-decoration: none;
+        transition: all 0.2s;
+        font-family: 'Outfit', sans-serif;
+    }
+
+    .btn-primary-ps {
+        background: #1E3A5F;
+        color: white;
+    }
+
+    .btn-secondary-ps {
+        background: #F1F5F9;
+        color: #1E3A5F;
+        border: 1px solid #E2E8F0;
+    }
+
+    .security-flags {
+        display: flex;
+        justify-content: center;
+        gap: 20px;
+        margin-top: 15px;
+        color: #94A3B8;
+        font-size: 0.7rem;
+        font-weight: 700;
+        text-transform: uppercase;
+    }
+
+    .flag-item { display: flex; align-items: center; gap: 6px; }
+    .flag-item i { color: #10B981; }
+
+    @keyframes slideUp {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+</style>
+
+<div class="ps-wrapper">
+    <div class="ps-card">
+        <div class="ps-header">
+            <img src="{{ url_for('static', filename='gov-logo.png') }}" class="ps-logo">
+            <p class="ps-amount-display">₹{{ amount }}</p>
+            <p class="ps-ref-info">Ref #{{ booking.id if booking else 'N/A' }} | AgriShield Successful</p>
+        </div>
+
+        <div class="ps-body">
+            <div class="receipt-box">
+                <div class="receipt-header">
+                    <span>VOUCHER INFO</span>
+                    <span>1 Unit × {{ booking.pesticide_name if booking else 'Resource' }}</span>
+                </div>
+                <div class="receipt-row">
+                    <span class="receipt-label">Total Settlement</span>
+                    <span class="receipt-value">₹{{ amount }}</span>
+                </div>
+            </div>
+
+            <div class="ps-verified-footer">
+                <i class="fa-solid fa-circle-check"></i> TRANSACTION SECURED & VERIFIED
+            </div>
+
+            <div class="ps-actions">
+                <a href="{{ url_for('user_my_bookings') }}" class="ps-btn btn-primary-ps">
+                    <i class="fa-solid fa-list-check"></i> VIEW HISTORY
+                </a>
+                <a href="{{ url_for('user_home') }}" class="ps-btn btn-secondary-ps">
+                    <i class="fa-solid fa-house-chimney"></i> BACK HOME
+                </a>
+            </div>
+
+            <div class="security-flags">
+                <div class="flag-item">
+                    <i class="fa-solid fa-shield-check"></i> 256-BIT SSL
+                </div>
+                <div class="flag-item">
+                    <i class="fa-solid fa-certificate"></i> AUTHENTICATED
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+ %}

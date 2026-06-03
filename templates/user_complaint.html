@@ -1,0 +1,126 @@
+{% extends "user_base.html" %}
+{% block title %}Complaint – AgroShield{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+  <div class="col-lg-7">
+    <div class="card p-4">
+      <div style="border-bottom:1px solid var(--border-light);margin-bottom:20px;padding-bottom:16px;">
+        <h2 style="font-family:'Outfit';color:var(--primary-blue);margin:0;font-size:1.4rem;"><i
+            class="fa-solid fa-bullhorn"></i> Raise
+          a Complaint</h2>
+        <p style="color:var(--text-muted);margin:4px 0 0 0;font-size:0.92rem;">Your complaint will be reviewed by the
+          admin within 24 hours.</p>
+      </div>
+
+      <form method="POST" action="{{ url_for('user_complaint') }}" enctype="multipart/form-data">
+
+        <div class="mb-3">
+          <label class="form-label">Complaint Type *</label>
+          <select name="complaint_type" class="form-select" required>
+            <option value="">-- Select Type --</option>
+            <option value="Booking Issue">Booking Issue</option>
+            <option value="Stock Shortage">Stock Shortage</option>
+            <option value="Payment Issue">Payment Issue</option>
+            <option value="Wrong Allocation">Wrong Allocation</option>
+            <option value="Quality Issue">Quality Issue</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label">Describe Your Complaint *</label>
+          <textarea name="message" class="form-control" rows="4" placeholder="Describe your issue clearly..."
+            required></textarea>
+        </div>
+
+        <!-- Audio Recorder -->
+        <div class="mb-4 p-3"
+          style="background:#F8FAFC;border:1px solid var(--border-light);border-radius:var(--radius-sm);">
+          <label class="form-label" style="display:block;"><i class="fa-solid fa-microphone"></i> Voice Complaint <small
+              style="color:var(--text-light);font-weight:400;">(optional)</small></label>
+          <p style="font-size:0.85rem;color:var(--text-muted);margin-bottom:12px;">Record your complaint in your own
+            voice</p>
+
+          <div style="display:flex;align-items:center;gap:12px;">
+            <button type="button" class="btn btn-primary" id="recordBtn" onclick="startRecording()"><i
+                class="fa-solid fa-record-vinyl"></i> Start</button>
+            <button type="button" class="btn fw-bold" id="stopBtn" style="display:none;background:#EF4444;color:white;"
+              onclick="stopRecording()"><i class="fa-solid fa-stop"></i> Stop</button>
+            <div id="audioStatus" style="font-size:0.85rem;font-weight:600;color:var(--text-muted);">Not recording</div>
+          </div>
+          <div style="margin-top:8px;font-size:0.8rem;color:var(--text-light)">Timer: <span
+              id="recordingTime">00:00</span></div>
+
+          <audio id="audioPreview" controls style="display:none;width:100%;margin-top:12px;"></audio>
+          <input type="file" id="audioFile" name="audio_file" accept="audio/*" style="display:none;" />
+        </div>
+
+        <!-- File Attachment -->
+        <div class="mb-4">
+          <label class="form-label"><i class="fa-solid fa-paperclip"></i> Attach Photo/Document <small
+              style="color:var(--text-light);font-weight:400;">(optional)</small></label>
+          <input type="file" name="attachment" class="form-control" accept="image/*,.pdf" />
+        </div>
+
+        <div style="display:flex;justify-content:flex-end;gap:12px;">
+          <a href="{{ url_for('user_home') }}" class="btn btn-secondary">Cancel</a>
+          <button type="submit" class="btn btn-primary">Submit Complaint ✓</button>
+        </div>
+
+      </form>
+    </div>
+  </div>
+
+  <div class="col-lg-5">
+    <!-- Past Complaints -->
+    <div class="card p-0" style="overflow:hidden;">
+      <div style="padding:18px 24px;border-bottom:1px solid var(--border-light);background:#FAFBFC;">
+        <h4 style="font-family:'Outfit';color:var(--primary-blue);margin:0;font-size:1.15rem;"><i
+            class="fa-solid fa-clock-rotate-left"></i> My Past Complaints</h4>
+      </div>
+
+      <div>
+        {% if my_complaints %}
+        {% for c in my_complaints %}
+        <div style="padding:16px 24px;border-bottom:1px solid var(--border-light);">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <strong style="color:var(--text-main);font-size:0.92rem;">
+              {% if c.message %}
+                {{ c.message[:50] }}{% if c.message|length > 50 %}...{% endif %}
+              {% else %}
+                Voice Complaint
+              {% endif %}
+            </strong>
+            <div style="display:flex;gap:6px;align-items:center;">
+              <span class="badge status-{{ c.status }}" style="font-size:0.7rem;">{{ c.status }}</span>
+              <form method="POST" action="{{ url_for('user_delete_complaint', id=c.id) }}" style="margin:0;" onsubmit="return confirm('Are you sure you want to delete this complaint?');">
+                <button type="submit" class="btn btn-danger" style="padding:2px 6px;font-size:0.7rem;"><i class="fa-solid fa-trash"></i></button>
+              </form>
+            </div>
+          </div>
+          {% if c.message %}
+          <p style="font-size:0.88rem;color:var(--text-muted);margin:0 0 6px 0;">{{ c.message }}</p>
+          {% endif %}
+          {% if c.audio_file %}
+          <div style="margin-bottom: 8px;">
+            <audio controls style="width:100%;height:32px;border-radius:16px;">
+              <source src="{{ url_for('uploaded_file', filename=c.audio_file) }}" type="audio/webm">
+            </audio>
+          </div>
+          {% endif %}
+          <div style="font-size:0.78rem;color:var(--text-light);"><i class="fa-regular fa-calendar"></i> {{
+            c.created_at.strftime('%d %b %Y') }}</div>
+        </div>
+        {% endfor %}
+        {% else %}
+        <div style="padding:32px;text-align:center;color:var(--text-muted);">
+          <i class="fa-solid fa-check-circle fa-2x" style="opacity:0.2;margin-bottom:8px;display:block;"></i>
+          No past complaints
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

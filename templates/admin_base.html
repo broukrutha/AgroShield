@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Admin Dashboard - Krishi Fertilizer Portal{% endblock %}</title>
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        body {
+            background-color: #F4F6F9;
+            margin: 0;
+            padding: 0;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        /* ── Horizontal Navbar (Matched to Farmer Side) ───────────────────────── */
+        .admin-topbar {
+            background: linear-gradient(135deg, #1E3A5F 0%, #2F5FA7 100%);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 28px;
+            height: 56px;
+            box-shadow: 0 2px 16px rgba(30, 58, 95, 0.25);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .admin-brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #fff;
+            text-decoration: none;
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.15rem;
+            font-weight: 800;
+            letter-spacing: -0.3px;
+        }
+
+        .admin-brand img {
+            height: 50px;
+            width: auto;
+        }
+
+        .admin-topbar-nav {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .admin-nav-link {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 14px;
+            color: rgba(255, 255, 255, 0.75);
+            font-weight: 600;
+            font-size: 0.82rem;
+            border-radius: 8px;
+            transition: all 0.2s ease;
+            white-space: nowrap;
+            text-decoration: none;
+        }
+
+        .admin-nav-link:hover {
+            background: rgba(255, 255, 255, 0.12);
+            color: #fff;
+        }
+
+        .admin-nav-link.active {
+            background: rgba(255, 255, 255, 0.18);
+            color: #fff;
+        }
+
+        .admin-nav-link i {
+            font-size: 0.9rem;
+        }
+
+        .admin-logout-btn {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 7px 16px;
+            background: #F4B400;
+            color: #1A202C !important;
+            font-weight: 700;
+            font-size: 0.82rem;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            margin-left: 8px;
+            text-decoration: none;
+        }
+
+        .admin-logout-btn:hover {
+            background: #E5A800;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(244, 180, 0, 0.35);
+            color: #1A202C !important;
+        }
+
+        .admin-content {
+            flex: 1;
+            padding: 24px 32px;
+            max-width: 1400px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        .admin-footer {
+            background: linear-gradient(135deg, #1E3A5F 0%, #2F5FA7 100%);
+            color: white;
+            text-align: center;
+            padding: 15px;
+            font-size: 0.85rem;
+            margin-top: auto;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Top Navigation Bar -->
+    <nav class="admin-topbar">
+        <div class="admin-brand">
+            <div style="display: flex; align-items: center; margin-right: 12px;">
+                <img src="{{ url_for('static', filename='gov-logo.png') }}" alt="Gov India Logo"
+                    style="height: 50px; width: auto; display: block;">
+            </div>
+            Krishi Fertilizer Portal
+        </div>
+
+        <div class="admin-topbar-nav">
+            <a href="{{ url_for('admin_dashboard') }}"
+                class="admin-nav-link {% if request.endpoint == 'admin_dashboard' %}active{% endif %}">
+                <i class="fa-solid fa-house"></i> Home
+            </a>
+            <a href="{{ url_for('admin_stock') }}"
+                class="admin-nav-link {% if request.endpoint == 'admin_stock' %}active{% endif %}">
+                <i class="fa-solid fa-layer-group"></i> Village Stock
+            </a>
+            <a href="{{ url_for('admin_farmers') }}"
+                class="admin-nav-link {% if request.endpoint == 'admin_farmers' %}active{% endif %}">
+                <i class="fa-solid fa-user-group"></i> Manage Farmers
+            </a>
+            <a href="{{ url_for('admin_add_farmer') }}"
+                class="admin-nav-link {% if request.endpoint == 'admin_add_farmer' %}active{% endif %}">
+                <i class="fa-solid fa-user-plus"></i> Register Farmer
+            </a>
+            <a href="{{ url_for('admin_bookings') }}"
+                class="admin-nav-link {% if request.endpoint == 'admin_bookings' %}active{% endif %}">
+                <i class="fa-solid fa-boxes-stacked"></i> Bookings
+            </a>
+
+            <a href="{{ url_for('admin_complaints') }}"
+                class="admin-nav-link {% if request.endpoint == 'admin_complaints' %}active{% endif %}">
+                <i class="fa-regular fa-circle-check"></i> Complaints
+            </a>
+            <a href="{{ url_for('logout') }}" class="admin-logout-btn">
+                <i class="fa-solid fa-right-from-bracket"></i> Logout
+            </a>
+        </div>
+    </nav>
+
+    <!-- Main Content Area -->
+    <main class="admin-content">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer class="admin-footer">
+        &copy; 2026 Krishi Fertilizer Allocation Portal &mdash; Government of India Initiative<br>
+        <span style="opacity: 0.8; font-size: 0.75rem;">Ministry of Agriculture & Farmers Welfare | Designed for
+            equitable distribution of subsidized fertilizers</span>
+    </footer>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+
+</html>

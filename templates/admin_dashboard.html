@@ -1,0 +1,452 @@
+{% extends "admin_base.html" %}
+
+{% block title %}Admin Dashboard - Krishi Fertilizer Portal{% endblock %}
+
+{% block content %}
+<style>
+  /* ── Hero Welcome Banner ─────────────────────── */
+  .ad-hero {
+    background: linear-gradient(135deg, #1E3A5F 0%, #2F5FA7 60%, #3C78D8 100%);
+    border-radius: 16px;
+    padding: 28px 32px;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    margin-bottom: 24px;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 8px 32px rgba(47, 95, 167, 0.25);
+  }
+
+  .ad-hero::before {
+    content: '';
+    position: absolute;
+    width: 260px;
+    height: 260px;
+    background: radial-gradient(circle, rgba(255, 255, 255, 0.08) 0%, transparent 70%);
+    top: -80px;
+    right: -40px;
+    border-radius: 50%;
+  }
+
+  .ad-hero-info {
+    position: relative;
+    z-index: 2;
+  }
+
+  .ad-hero-greeting {
+    font-family: 'Outfit', sans-serif;
+    font-size: 1.65rem;
+    font-weight: 800;
+    margin: 0 0 4px;
+  }
+
+  .ad-hero-sub {
+    font-size: 0.9rem;
+    opacity: 0.8;
+    font-weight: 500;
+  }
+
+  .ad-hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(255, 255, 255, 0.15);
+    backdrop-filter: blur(6px);
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    margin-top: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+  }
+
+  .ad-hero-right {
+    position: relative;
+    z-index: 2;
+    text-align: center;
+    background: rgba(255, 255, 255, 0.10);
+    backdrop-filter: blur(10px);
+    border-radius: 14px;
+    padding: 16px 28px;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    min-width: 140px;
+  }
+
+  .ad-hero-stat {
+    font-family: 'Outfit', sans-serif;
+    font-size: 2.8rem;
+    font-weight: 800;
+    line-height: 1;
+    color: #F4B400;
+  }
+
+  .ad-hero-stat-label {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    opacity: 0.8;
+    margin-top: 4px;
+    font-weight: 600;
+  }
+
+  /* ── Stats Row ───────────────────────────────── */
+  .ad-stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+
+  .ad-stat-card {
+    background: #fff;
+    border-radius: 14px;
+    padding: 20px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    border: 1px solid #F1F5F9;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .ad-stat-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.08);
+  }
+
+  .ad-stat-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 4px;
+    height: 100%;
+    border-radius: 0 4px 4px 0;
+  }
+
+  .ad-stat-card.sc-blue::before { background: linear-gradient(180deg, #60A5FA, #2F5FA7); }
+  .ad-stat-card.sc-green::before { background: linear-gradient(180deg, #4ADE80, #16A34A); }
+  .ad-stat-card.sc-amber::before { background: linear-gradient(180deg, #FBBF24, #D97706); }
+  .ad-stat-card.sc-red::before { background: linear-gradient(180deg, #F87171, #DC2626); }
+
+  .ad-stat-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.25rem;
+    flex-shrink: 0;
+  }
+
+  .sc-blue .ad-stat-icon { background: linear-gradient(135deg, #DBEAFE, #BFDBFE); color: #1E40AF; }
+  .sc-green .ad-stat-icon { background: linear-gradient(135deg, #DCFCE7, #BBF7D0); color: #166534; }
+  .sc-amber .ad-stat-icon { background: linear-gradient(135deg, #FEF3C7, #FDE68A); color: #92400E; }
+  .sc-red .ad-stat-icon { background: linear-gradient(135deg, #FEE2E2, #FECACA); color: #991B1B; }
+
+  .ad-stat-num {
+    font-family: 'Outfit', sans-serif;
+    font-size: 1.6rem;
+    font-weight: 800;
+    color: #1A202C;
+    line-height: 1.1;
+  }
+
+  .ad-stat-label {
+    font-size: 0.78rem;
+    color: #64748B;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+  }
+
+  /* ── Layout Grid ─────────────────────────────── */
+  .ad-columns {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    margin-bottom: 24px;
+  }
+
+  .ad-card {
+    background: #fff;
+    border-radius: 16px;
+    padding: 24px;
+    border: 1px solid #F1F5F9;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+  }
+
+  .ad-card-title {
+    font-family: 'Outfit', sans-serif;
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: #2F5FA7;
+    margin: 0 0 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .ad-card-title-text {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  /* ── Quick Actions ───────────────────────────── */
+  .ad-actions-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .ad-action-btn {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 16px;
+    background: #F8FAFC;
+    border-radius: 12px;
+    text-decoration: none;
+    border: 1px solid #E2E8F0;
+    transition: all 0.25s ease;
+    color: #1A202C;
+  }
+
+  .ad-action-btn:hover {
+    background: linear-gradient(135deg, #2F5FA7, #3C78D8);
+    color: #fff;
+    border-color: transparent;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(47, 95, 167, 0.25);
+  }
+
+  .ad-action-btn:hover .ad-action-icon {
+    background: rgba(255, 255, 255, 0.2);
+    color: #fff;
+  }
+
+  .ad-action-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.1rem;
+    flex-shrink: 0;
+    transition: all 0.25s ease;
+  }
+
+  .ad-action-icon.act-users  { background: #DBEAFE; color: #1E40AF; }
+  .ad-action-icon.act-stock  { background: #DCFCE7; color: #166534; }
+  .ad-action-icon.act-bookings{ background: #FEF3C7; color: #92400E; }
+  .ad-action-icon.act-complaints{ background: #FEE2E2; color: #991B1B; }
+
+  .ad-action-text { font-weight: 600; font-size: 0.88rem; }
+  .ad-action-sub  { font-size: 0.73rem; opacity: 0.65; font-weight: 500; }
+
+  /* ── Tables ─────────────────────────────────── */
+  .ad-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: 0.85rem;
+  }
+
+  .ad-table thead th {
+    background: #F8FAFC;
+    color: #64748B;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    font-size: 0.72rem;
+    padding: 10px 14px;
+    text-align: left;
+    border-bottom: 2px solid #E2E8F0;
+  }
+
+  .ad-table tbody td {
+    padding: 12px 14px;
+    border-bottom: 1px solid #F1F5F9;
+    color: #334155;
+    font-weight: 500;
+  }
+
+  .ad-badge {
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: capitalize;
+  }
+
+  .status-in  { background: #DCFCE7; color: #166534; }
+  .status-low { background: #FEF3C7; color: #92400E; }
+  .status-out { background: #FEE2E2; color: #991B1B; }
+
+  @media (max-width: 900px) {
+    .ad-columns { grid-template-columns: 1fr; }
+    .ad-hero { flex-direction: column; text-align: center; }
+    .ad-stats { grid-template-columns: 1fr 1fr; }
+  }
+
+  @media (max-width: 600px) {
+    .ad-stats { grid-template-columns: 1fr; }
+    .ad-actions-grid { grid-template-columns: 1fr; }
+  }
+</style>
+
+<!-- Hero Banner -->
+<div class="ad-hero">
+  <div class="ad-hero-info">
+    <h2 class="ad-hero-greeting">Welcome back, {{ current_user.name }} 🏛️</h2>
+    <div class="ad-hero-sub">Primary Regional Hub — {{ current_user.village }}, {{ current_user.district }} Command Center</div>
+    <div class="ad-hero-badge">
+       <i class="fa-solid fa-user-shield"></i> System Admin Access Level
+    </div>
+  </div>
+  <div class="ad-hero-right">
+    <div class="ad-hero-stat">{{ total_farmers }}</div>
+    <div class="ad-hero-stat-label">Active Farmers</div>
+  </div>
+</div>
+
+<!-- Quick Stats -->
+<div class="ad-stats">
+  <div class="ad-stat-card sc-blue">
+    <div class="ad-stat-icon"><i class="fa-solid fa-users"></i></div>
+    <div>
+      <div class="ad-stat-num">{{ total_farmers }}</div>
+      <div class="ad-stat-label">Registered Farmers</div>
+    </div>
+  </div>
+  <div class="ad-stat-card sc-green">
+    <div class="ad-stat-icon"><i class="fa-solid fa-file-invoice"></i></div>
+    <div>
+      <div class="ad-stat-num">{{ total_bookings }}</div>
+      <div class="ad-stat-label">Lifetime Bookings</div>
+    </div>
+  </div>
+  <div class="ad-stat-card sc-amber">
+    <div class="ad-stat-icon"><i class="fa-solid fa-clock"></i></div>
+    <div>
+      <div class="ad-stat-num">{{ pending_bookings }}</div>
+      <div class="ad-stat-label">Pending Bookings</div>
+    </div>
+  </div>
+  <div class="ad-stat-card sc-red">
+    <div class="ad-stat-icon"><i class="fa-solid fa-shield-halved"></i></div>
+    <div>
+      <div class="ad-stat-num">{{ open_complaints }}</div>
+      <div class="ad-stat-label">Unresolved Complaints</div>
+    </div>
+  </div>
+</div>
+
+<div class="ad-columns">
+  <!-- Stock Alert Card -->
+  <div class="ad-card">
+    <div class="ad-card-title">
+        <div class="ad-card-title-text"><i class="fa-solid fa-warehouse"></i> Village Stock Overview</div>
+        <a href="{{ url_for('admin_stock') }}" style="font-size: 0.75rem; color: #3C78D8;">Manage Stock <i class="fa-solid fa-arrow-right-long"></i></a>
+    </div>
+    <table class="ad-table">
+        <thead>
+            <tr>
+                <th>Fertilizer</th>
+                <th>In Stock</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% if all_stock %}
+              {% for item in all_stock|reverse|batch(1)|first %} {# Showing only few #}
+                {% for s in all_stock[:4] %}
+                <tr>
+                    <td style="font-weight: 600;">{{ s.pesticide_name }}</td>
+                    <td style="font-weight: 700;">{{ s.remaining_bags }} Bags</td>
+                    <td>
+                        {% if s.remaining_bags == 0 %}
+                          <span class="ad-badge status-out">Out of stock</span>
+                        {% elif s.remaining_bags <= 10 %}
+                          <span class="ad-badge status-low">Low stock</span>
+                        {% else %}
+                          <span class="ad-badge status-in">Sufficient</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+              {% endfor %}
+            {% else %}
+                <tr><td colspan="3" style="text-align:center; color:#94A3B8; padding:30px;">No village stock data found.</td></tr>
+            {% endif %}
+        </tbody>
+    </table>
+  </div>
+
+  <!-- Quick Actions -->
+  <div class="ad-card">
+    <div class="ad-card-title">
+        <div class="ad-card-title-text"><i class="fa-solid fa-toolbox"></i> Management Actions</div>
+    </div>
+    <div class="ad-actions-grid">
+        <a href="{{ url_for('admin_farmers') }}" class="ad-action-btn">
+            <div class="ad-action-icon act-users"><i class="fa-solid fa-user-group"></i></div>
+            <div>
+              <div class="ad-action-text">Manage Farmers</div>
+              <div class="ad-action-sub">View & register users</div>
+            </div>
+        </a>
+        <a href="{{ url_for('admin_stock') }}" class="ad-action-btn">
+            <div class="ad-action-icon act-stock"><i class="fa-solid fa-cubes"></i></div>
+            <div>
+              <div class="ad-action-text">Inventory Hub</div>
+              <div class="ad-action-sub">Update village stock</div>
+            </div>
+        </a>
+        <a href="{{ url_for('admin_bookings') }}" class="ad-action-btn">
+            <div class="ad-action-icon act-bookings"><i class="fa-solid fa-rectangle-list"></i></div>
+            <div>
+              <div class="ad-action-text">Booking Records</div>
+              <div class="ad-action-sub">Manage farmer orders</div>
+            </div>
+        </a>
+        <a href="{{ url_for('admin_complaints') }}" class="ad-action-btn">
+            <div class="ad-action-icon act-complaints"><i class="fa-solid fa-headset"></i></div>
+            <div>
+              <div class="ad-action-text">Help Desk</div>
+              <div class="ad-action-sub">Resolve farmer issues</div>
+            </div>
+        </a>
+    </div>
+  </div>
+</div>
+
+<!-- Low Stock Alerts -->
+{% if low_stock %}
+<div class="ad-card" style="border: 1px solid #FEE2E2; background: #FFFBFB; margin-bottom: 24px;">
+    <div class="ad-card-title" style="color: #991B1B;">
+        <div class="ad-card-title-text"><i class="fa-solid fa-triangle-exclamation"></i> Critical Low Stock Alerts</div>
+    </div>
+    <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+        {% for item in low_stock %}
+        <div style="background: white; border-radius: 10px; padding: 12px 16px; border: 1px solid #FEE2E2; display: flex; align-items: center; gap: 10px; min-width: 200px;">
+            <div style="width: 36px; height: 36px; border-radius: 50%; background: #FEE2E2; color: #991B1B; display: flex; align-items: center; justify-content: center; font-size: 0.9rem;"><i class="fa-solid fa-arrow-down-wide-short"></i></div>
+            <div>
+                <div style="font-weight: 700; font-size: 0.85rem; color: #1A202C;">{{ item.pesticide_name }}</div>
+                <div style="font-size: 0.75rem; color: #991B1B; font-weight: 600;">Only {{ item.remaining_bags }} bags left in {{ item.village }}</div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+
+{% endblock %}

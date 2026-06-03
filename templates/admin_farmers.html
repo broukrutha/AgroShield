@@ -1,0 +1,287 @@
+{% extends "admin_base.html" %}
+{% block title %}Farmers{% endblock %}
+{% block page_title %}Farmer Management{% endblock %}
+
+{% block content %}
+<style>
+    /* ── Strong UI Search Area ─────────────────── */
+    .fm-search-wrapper {
+        background: rgba(255, 255, 255, 0.7);
+        backdrop-filter: blur(12px);
+        border: 1px solid rgba(47, 95, 167, 0.15);
+        border-radius: 16px;
+        padding: 30px;
+        margin-bottom: 28px;
+        box-shadow: 0 10px 30px -10px rgba(30, 58, 95, 0.1);
+        display: flex;
+        align-items: center;
+        gap: 20px;
+    }
+
+    .fm-search-input-group {
+        flex: 1;
+        position: relative;
+    }
+
+    .fm-search-input {
+        width: 100%;
+        padding: 16px 20px 16px 52px;
+        border: 2px solid #E2E8F0;
+        border-radius: 12px;
+        font-size: 1rem;
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        font-weight: 500;
+        transition: all 0.3s ease;
+        background: #FFFFFF;
+    }
+
+    .fm-search-input:focus {
+        border-color: #3C78D8;
+        box-shadow: 0 0 0 4px rgba(60, 120, 216, 0.15);
+        outline: none;
+    }
+
+    .fm-search-icon {
+        position: absolute;
+        left: 20px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #94A3B8;
+        font-size: 1.2rem;
+    }
+
+    .fm-search-btn {
+        padding: 14px 28px;
+        background: linear-gradient(135deg, #1E3A5F 0%, #2F5FA7 100%);
+        color: #FFFFFF;
+        border: none;
+        border-radius: 12px;
+        font-weight: 700;
+        font-size: 0.95rem;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        box-shadow: 0 4px 15px rgba(30, 58, 95, 0.2);
+    }
+
+    .fm-search-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(30, 58, 95, 0.3);
+    }
+
+    /* ── High-Tech Table Enhancements ───────────── */
+    .fm-table-card {
+        background: #FFFFFF;
+        border-radius: 16px;
+        border: 1px solid #F1F5F9;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.03);
+        overflow: hidden;
+    }
+
+    .data-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    .data-table thead th {
+        background: #F8FAFC;
+        padding: 18px 16px;
+        text-align: left;
+        font-size: 0.75rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        color: #64748B;
+        border-bottom: 2px solid #E2E8F0;
+    }
+
+    .data-table tbody tr {
+        border-bottom: 1px solid #F1F5F9;
+        transition: background 0.2s ease;
+    }
+
+    .data-table tbody tr:hover {
+        background-color: #F0F5FF;
+    }
+
+    .data-table td {
+        padding: 16px;
+        font-size: 0.9rem;
+        color: #334155;
+        vertical-align: middle;
+    }
+
+    .fm-sno {
+        font-weight: 700;
+        color: #94A3B8;
+        width: 50px;
+    }
+
+    .fm-avatar-ring {
+        width: 42px;
+        height: 42px;
+        border-radius: 50%;
+        padding: 2px;
+        background: linear-gradient(135deg, #3C78D8, #2F5FA7);
+        box-shadow: 0 4px 10px rgba(47, 95, 167, 0.2);
+    }
+
+    .fm-avatar {
+        width: 100%;
+        height: 100%;
+        border-radius: 50%;
+        object-fit: cover;
+        background: #FFFFFF;
+    }
+
+    .fm-pill-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 4px 12px;
+        border-radius: 20px;
+        font-size: 0.75rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .badge-crop { background: #E0E7FF; color: #3730A3; }
+    .badge-bags { background: #CCFBF1; color: #115E59; }
+
+    .fm-action-btn {
+        width: 34px;
+        height: 34px;
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.85rem;
+        transition: all 0.2s ease;
+        text-decoration: none;
+        border: none;
+        cursor: pointer;
+    }
+
+    .btn-edit { background: #F1F5F9; color: #475569; }
+    .btn-edit:hover { background: #3C78D8; color: #FFFFFF; }
+    
+    .btn-del { background: #FEF2F2; color: #EF4444; }
+    .btn-del:hover { background: #EF4444; color: #FFFFFF; }
+</style>
+
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:28px;">
+    <h1 style="font-family:'Outfit'; font-weight: 800; color:#1E3A5F; margin:0; font-size: 1.8rem; display: flex; align-items: center; gap: 12px;">
+        <i class="fa-solid fa-users-viewfinder"></i> All Registered Farmers
+    </h1>
+</div>
+
+<form method="GET" action="{{ url_for('admin_farmers') }}" class="fm-search-wrapper">
+    <div class="fm-search-input-group">
+        <i class="fa-solid fa-magnifying-glass fm-search-icon"></i>
+        <input type="text" name="q" class="fm-search-input" placeholder="Search by name, phone, village or district..." value="{{ request.args.get('q', '') }}">
+    </div>
+    <button type="submit" class="fm-search-btn">
+        <i class="fa-solid fa-sparkles"></i> SEARCH
+    </button>
+</form>
+
+<div class="fm-table-card">
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th class="fm-sno">S.No</th>
+                <th style="text-align: center;">Profile</th>
+                <th>Farmer Identity</th>
+                <th>Contact Info</th>
+                <th>Locality</th>
+                <th>Land Area</th>
+                <th>Crop Type</th>
+                <th>Allocation</th>
+                <th>Registered</th>
+                <th style="text-align: center;">Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for f in farmers %}
+            <tr>
+                <td class="fm-sno">{{ loop.index }}</td>
+                <td>
+                    <div style="display: flex; justify-content: center;">
+                        <div class="fm-avatar-ring">
+                            {% if f.image_file %}
+                            <img src="{{ url_for('static', filename='uploads/farmers/' ~ f.image_file) }}" class="fm-avatar" alt="Avatar">
+                            {% else %}
+                            <div class="fm-avatar" style="display: flex; align-items: center; justify-content: center; color: #CBD5E1; font-size: 1.2rem;">
+                                <i class="fa-solid fa-user"></i>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </td>
+                <td>
+                    <div style="font-weight: 800; color: #1E3A5F; font-size: 1rem;">{{ f.name }}</div>
+                </td>
+                <td style="font-weight: 600; color: #334155;">{{ f.phone }}</td>
+                <td>
+                    <div style="font-weight: 600; color: #334155;">
+                        {{ f.village }}
+                    </div>
+                </td>
+                <td>
+                    <div style="font-weight: 700; color: #1E3A5F;">{{ f.land_area }} <span style="font-size: 0.7rem; color: #94A3B8;">ACRES</span></div>
+                </td>
+                <td>
+                    <span class="fm-pill-badge badge-crop">
+                        <i class="fa-solid fa-seedling"></i> {{ f.crop_type }}
+                    </span>
+                </td>
+                <td>
+                    <span class="fm-pill-badge badge-bags">
+                        <i class="fa-solid fa-sack-dollar"></i> {{ f.eligible_bags }} Bags
+                    </span>
+                </td>
+                <td style="font-size: 0.8rem; color: #94A3B8; font-weight: 600;">
+                    {{ f.created_at.strftime('%d %b %Y') }}
+                </td>
+                <td>
+                    <div style="display: flex; gap: 8px; justify-content: center;">
+                        <a href="{{ url_for('admin_edit_farmer', id=f.id) }}" class="fm-action-btn btn-edit" title="Edit Profile">
+                            <i class="fa-solid fa-pen-to-square"></i>
+                        </a>
+                        <button class="fm-action-btn btn-del delete-btn" data-url="{{ url_for('admin_delete_farmer', id=f.id) }}" data-name="{{ f.name }}" title="Delete Record">
+                            <i class="fa-solid fa-trash-can"></i>
+                        </button>
+                    </div>
+                </td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="10" style="text-align: center; padding: 60px 20px;">
+                    <i class="fa-solid fa-id-card-clip fa-4x" style="color: #F1F5F9; margin-bottom: 20px;"></i>
+                    <h3 style="color: #94A3B8; font-family: 'Outfit';">No Farmer Records Found</h3>
+                    <p style="color: #CBD5E1; font-size: 0.9rem;">The database search yielded no results for this query.</p>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<script>
+    document.querySelectorAll('.delete-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            var url = this.getAttribute('data-url');
+            var name = this.getAttribute('data-name');
+            var reason = prompt('Enter validation reason for deleting record "' + name + '":\n(Security audit logging active)');
+            if (reason && reason.trim().length > 0) {
+                window.location.href = url + '?reason=' + encodeURIComponent(reason.trim());
+            } else if (reason !== null) {
+                alert('A valid deletion reason is required for administrative auditing.');
+            }
+        });
+    });
+</script>
+{% endblock %}
