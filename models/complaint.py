@@ -1,5 +1,5 @@
-from datetime import datetime
-from models.farmer import db
+from models.farmer import db, utcnow
+
 
 class Complaint(db.Model):
     __tablename__ = 'complaints'
@@ -8,4 +8,4 @@ class Complaint(db.Model):
     message    = db.Column(db.Text, nullable=True)
     audio_file = db.Column(db.String(200), nullable=True)
     status     = db.Column(db.String(20), default='open')  # open, resolved
-    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    created_at = db.Column(db.DateTime, default=utcnow)

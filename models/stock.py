@@ -1,5 +1,5 @@
-from datetime import datetime
-from models.farmer import db
+from models.farmer import db, utcnow
+
 
 class Stock(db.Model):
     __tablename__  = 'stocks'
@@ -12,7 +12,7 @@ class Stock(db.Model):
     booked_bags    = db.Column(db.Integer, default=0)
     remaining_bags = db.Column(db.Integer, default=0)
     price_per_bag  = db.Column(db.Float, default=0.0)
-    updated_at     = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+    updated_at     = db.Column(db.DateTime, default=utcnow, onupdate=utcnow)
 
     def to_dict(self):
         return {

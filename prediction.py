@@ -1,12 +1,7 @@
-import pickle
-import os
+from allocation import calculate_eligible_bags
 
-MODEL_PATH = os.path.join(os.path.dirname(__file__), 'model.pkl')
 
 def predict_bags(land_area, crop_type, season='kharif', fertilizer='Urea'):
-    """
-    Predict number of pesticide/fertilizer bags needed.
-    Bypasses the ML model to enforce strict formula-based calculation (3 bags/acre for Urea).
-    """
-    from allocation import calculate_eligible_bags
+    """Bags needed for a farm. This is the deterministic government-rate formula
+    (see allocation.py); the RandomForest in train_model.py is a demo and is not used."""
     return calculate_eligible_bags(land_area, crop_type, fertilizer)

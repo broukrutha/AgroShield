@@ -1,13 +1,8 @@
 """
 Standalone AI Bag Predictor
-Predicts the number of pesticide/fertilizer bags needed based on
-number of acres and crop name. Uses the trained ML model (model.pkl).
+Predicts the number of fertilizer bags needed from acres and crop name using the
+deterministic allocation rates in allocation.py.
 """
-import pickle
-import os
-
-MODEL_PATH = os.path.join(os.path.dirname(__file__), 'model.pkl')
-
 # Supported crop types for the predictor input
 SUPPORTED_CROPS = [
     'Rice', 'Cotton', 'Sugarcane', 'Wheat', 'Maize',
@@ -57,7 +52,7 @@ if __name__ == '__main__':
         season='kharif',
         fertilizer='Urea'
     )
-    print(f"Acres: 5.0, Crop: Rice, Max Allowed: 10")
+    print("Acres: 5.0, Crop: Rice, Max Allowed: 10")
     print(f"Raw Prediction: {result['raw_prediction']}")
     print(f"Final (capped): {result['predicted_bags']}")
     print(f"Was capped: {result['capped']}")
