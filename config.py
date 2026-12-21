@@ -48,6 +48,10 @@ DEBUG = _bool("FLASK_DEBUG", False)
 SESSION_COOKIE_HTTPONLY = True
 SESSION_COOKIE_SAMESITE = "Lax"
 SESSION_COOKIE_SECURE = _bool("SESSION_COOKIE_SECURE", False)  # enable behind HTTPS
+# Behind a reverse proxy / tunnel, trust X-Forwarded-* headers (client IP, scheme, host).
+TRUST_PROXY = _bool("TRUST_PROXY", False)
+# Extra hostnames (host[:port]) allowed as the Origin of browser POSTs, e.g. a tunnel domain.
+TRUSTED_ORIGINS = [h.strip() for h in os.environ.get("TRUSTED_ORIGINS", "").split(",") if h.strip()]
 
 SQLALCHEMY_DATABASE_URI = os.environ.get(
     "DATABASE_URL", "sqlite:///" + str(DATA_DIR / "database.db")
@@ -71,6 +75,8 @@ CENTRAL_STOCK_SEED = str(BASE_DIR / "seed" / "central_stock.example.json")
 OTP_TTL_SECONDS = _int("OTP_TTL_SECONDS", 300)
 OTP_MAX_ATTEMPTS = _int("OTP_MAX_ATTEMPTS", 5)
 OTP_RESEND_COOLDOWN_SECONDS = _int("OTP_RESEND_COOLDOWN_SECONDS", 30)
+# Administrator login also requires a server-verified face match (needs the face extras).
+ADMIN_FACE_REQUIRED = _bool("ADMIN_FACE_REQUIRED", True)
 # Print OTPs to the server console when Telegram is not configured. Local dev only.
 DEV_OTP_CONSOLE = _bool("DEV_OTP_CONSOLE", False)
 
