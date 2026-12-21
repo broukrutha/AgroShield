@@ -1,0 +1,5 @@
+# Optional: Telegram helper bot and the demo model trainer (train_model.py)
+python-telegram-bot==21.3
+scikit-learn==1.5.1
+pandas==2.2.2
+numpy==1.26.4
