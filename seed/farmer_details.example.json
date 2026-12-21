@@ -1,0 +1,23 @@
+[
+    {
+        "_comment": "SYNTHETIC EXAMPLE - NOT REAL DATA. Copy to data/farmer_details.json to bulk-import farmers. 'pin' is only read on import and never written back.",
+        "name": "Example Farmer One",
+        "phone": "9000000001",
+        "pin": "000001",
+        "village": "Munipally",
+        "district": "Example District",
+        "land_area": 2.5,
+        "crop_type": "Rice",
+        "season": "Kharif"
+    },
+    {
+        "name": "Example Farmer Two",
+        "phone": "9000000002",
+        "pin": "000002",
+        "village": "Munipally",
+        "district": "Example District",
+        "land_area": 4.0,
+        "crop_type": "Cotton",
+        "season": "Rabi"
+    }
+]

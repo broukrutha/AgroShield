@@ -1,0 +1,10 @@
+{
+    "_comment": "SYNTHETIC EXAMPLE - NOT REAL DATA. Copy to data/admin_details.json and edit.",
+    "name": "Example Administrator",
+    "phone": "9000000000",
+    "aadhaar": "",
+    "admin_id": "ADMIN-EXAMPLE-001",
+    "village": "Exampleville",
+    "district": "Example District",
+    "face_image_path": "data/admin_face.png"
+}

@@ -1,5 +1,35 @@
+# Environments and secrets
 venv/
+.venv/
+.env
+.env.*
+!.env.example
+
+# Python
 __pycache__/
 *.pyc
-*.log
+.pytest_cache/
+.ruff_cache/
+
+# Runtime data: database, ledgers, uploads (contains personal data)
+data/
 database.db
+*.db
+*.log
+api_debug.log
+
+# Personal data / secrets that used to live in the repo root
+credentials.json
+admin_details.json
+farmer_details.json
+central_stock.json
+*_face.png
+static/uploads/
+uploads/
+ngrok*/
+ngrok_url.txt
+out.txt
+error_out.txt
+
+# Trained model artefact (regenerate with train_model.py; never load untrusted pickles)
+model.pkl
