@@ -252,7 +252,7 @@
         </div>
         <div class="st-input-group">
           <label class="st-label"><i class="fa-solid fa-lock"></i> Calling PIN (Optional)</label>
-          <input type="text" name="pin" class="st-control" placeholder="4-digit PIN" maxlength="4" value="{{ pin_value or '' }}" />
+          <input type="text" name="pin" class="st-control" placeholder="Leave blank to keep the current PIN" maxlength="6" pattern="\d{4,6}" autocomplete="off" />
         </div>
       </div>
 

@@ -43,12 +43,6 @@
                     </div>
                 </div>
 
-                <div style="margin-bottom: 16px;">
-                    <label class="form-label">Password *</label>
-                    <input type="password" name="password" class="form-control" placeholder="Create a password" required
-                        style="width:100%; box-sizing: border-box;">
-                </div>
-
                 <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
                     <div style="margin-bottom: 8px;">
                         <label class="form-label">Village *</label>
@@ -89,7 +83,7 @@
 
                 <div style="margin-bottom: 24px;">
                     <label class="form-label">Calling PIN <small style="color:var(--text-light);font-weight:400;">(Optional)</small></label>
-                    <input type="text" name="pin" class="form-control" placeholder="4-6 digit PIN for Login & Voice" maxlength="6" pattern="\d{4,6}" style="width:100%; box-sizing: border-box;">
+                    <input type="text" name="pin" class="form-control" placeholder="4-6 digit PIN for Login & Voice" maxlength="6" pattern="\d{4,6}" required autocomplete="off" style="width:100%; box-sizing: border-box;">
                 </div>
 
                 <button type="submit" class="btn btn-success"

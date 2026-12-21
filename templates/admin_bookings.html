@@ -227,6 +227,10 @@
                 <td style="text-align: center;">
                     {% if b.payment_status == 'paid' %}
                     <span class="bk-pill-badge badge-paid"><i class="fa-solid fa-circle-check"></i> PAID</span>
+                    {% elif b.payment_status == 'submitted' %}
+                    <span class="bk-pill-badge badge-pending_pay"><i class="fa-solid fa-hourglass-half"></i> PROOF SUBMITTED</span>
+                    {% elif b.payment_status == 'rejected' %}
+                    <span class="bk-pill-badge badge-pending_pay"><i class="fa-solid fa-circle-xmark"></i> REJECTED</span>
                     {% else %}
                     <span class="bk-pill-badge badge-pending_pay"><i class="fa-solid fa-clock"></i> PENDING</span>
                     {% endif %}
@@ -237,7 +241,18 @@
                     </span>
                 </td>
                 <td>
-                    <div style="display: flex; justify-content: center;">
+                    <div style="display: flex; justify-content: center; gap: 6px; align-items: center;">
+                        {% if b.payment_status == 'submitted' %}
+                        <a href="{{ url_for('admin_payment_proof', id=b.id) }}" target="_blank" rel="noopener" title="View payment proof" style="font-size: 0.75rem; font-weight: 700;">Proof</a>
+                        <form method="POST" action="{{ url_for('admin_verify_payment', id=b.id) }}" style="margin:0;">
+                            <input type="hidden" name="decision" value="approve">
+                            <button type="submit" class="btn-delete-record" title="Approve payment" style="color:#16a34a;"><i class="fa-solid fa-check"></i></button>
+                        </form>
+                        <form method="POST" action="{{ url_for('admin_verify_payment', id=b.id) }}" style="margin:0;">
+                            <input type="hidden" name="decision" value="reject">
+                            <button type="submit" class="btn-delete-record" title="Reject payment"><i class="fa-solid fa-xmark"></i></button>
+                        </form>
+                        {% endif %}
                         <form method="POST" action="{{ url_for('admin_delete_booking', id=b.id) }}" onsubmit="return confirm('Delete this record?');" style="margin:0;">
                             <button type="submit" class="btn-delete-record" title="Purge Record">
                                 <i class="fa-solid fa-trash-can"></i>

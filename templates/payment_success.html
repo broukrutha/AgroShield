@@ -171,23 +171,23 @@
         <div class="ps-header">
             <img src="{{ url_for('static', filename='gov-logo.png') }}" class="ps-logo">
             <p class="ps-amount-display">₹{{ amount }}</p>
-            <p class="ps-ref-info">Ref #{{ booking.id if booking else 'N/A' }} | AgriShield Successful</p>
+            <p class="ps-ref-info">Ref #{{ booking.id if booking else 'N/A' }} | Payment proof received</p>
         </div>
 
         <div class="ps-body">
             <div class="receipt-box">
                 <div class="receipt-header">
                     <span>VOUCHER INFO</span>
-                    <span>1 Unit × {{ booking.pesticide_name if booking else 'Resource' }}</span>
+                    <span>{{ booking.num_bags }} bags × {{ booking.pesticide_name }}</span>
                 </div>
                 <div class="receipt-row">
-                    <span class="receipt-label">Total Settlement</span>
+                    <span class="receipt-label">Amount to be verified</span>
                     <span class="receipt-value">₹{{ amount }}</span>
                 </div>
             </div>
 
             <div class="ps-verified-footer">
-                <i class="fa-solid fa-circle-check"></i> TRANSACTION SECURED & VERIFIED
+                <i class="fa-solid fa-hourglass-half"></i> AWAITING ADMINISTRATOR VERIFICATION
             </div>
 
             <div class="ps-actions">
@@ -198,17 +198,7 @@
                     <i class="fa-solid fa-house-chimney"></i> BACK HOME
                 </a>
             </div>
-
-            <div class="security-flags">
-                <div class="flag-item">
-                    <i class="fa-solid fa-shield-check"></i> 256-BIT SSL
-                </div>
-                <div class="flag-item">
-                    <i class="fa-solid fa-certificate"></i> AUTHENTICATED
-                </div>
-            </div>
         </div>
     </div>
 </div>
 {% endblock %}
- %}

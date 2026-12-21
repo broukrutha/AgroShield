@@ -228,9 +228,11 @@
                 <td>
                     <div class="cm-action-group">
                         {% if c.status == 'open' %}
-                        <a href="{{ url_for('admin_resolve_complaint', id=c.id) }}" class="cm-action-btn btn-resolve" title="Mark as Resolved">
-                            <i class="fa-solid fa-check"></i>
-                        </a>
+                        <form method="POST" action="{{ url_for('admin_resolve_complaint', id=c.id) }}" style="margin:0;">
+                            <button type="submit" class="cm-action-btn btn-resolve" title="Mark as Resolved">
+                                <i class="fa-solid fa-check"></i>
+                            </button>
+                        </form>
                         {% endif %}
                         <form method="POST" action="{{ url_for('admin_delete_complaint', id=c.id) }}" style="margin:0;" onsubmit="return confirm('DANGER: Permanent deletion of case records cannot be undone. Continue?');">
                             <button type="submit" class="cm-action-btn btn-delete" title="Purge Record">

@@ -232,7 +232,10 @@
 
             <form method="POST" action="{{ url_for('process_payment') }}" id="paymentForm" enctype="multipart/form-data">
                 <input type="hidden" name="booking_id" value="{{ booking.id }}">
-                <input type="hidden" name="amount" value="{{ amount }}">
+
+                {% if error %}
+                <div role="alert" style="background:#FEF2F2; border:1px solid #FECACA; color:#B91C1C; padding:10px 12px; border-radius:8px; font-size:0.8rem; font-weight:600; margin-bottom:14px;">{{ error }}</div>
+                {% endif %}
 
                 <label class="field-label">UPLOAD PAYMENT SCREENSHOT</label>
                 <div class="input-wrapper">
@@ -242,13 +245,10 @@
 
                 <button type="submit" class="settle-btn" id="submitBtn">
                     <div class="spinner" id="spinner"></div>
-                    <span id="btnText">COMPLETE PAYMENT</span>
+                    <span id="btnText">SUBMIT PAYMENT PROOF</span>
                 </button>
 
-                <div class="security-flags">
-                    <div class="flag-item"><i class="fa-solid fa-shield-halved"></i> 256-BIT SSL</div>
-                    <div class="flag-item"><i class="fa-solid fa-circle-check"></i> UPI SECURED</div>
-                </div>
+                <p style="font-size:0.72rem; color:#64748B; text-align:center; margin-top:12px;">After you pay by UPI, upload the screenshot. An administrator checks it before your booking is marked paid.</p>
 
                 <a href="{{ url_for('user_booking') }}" style="display:block; text-align:center; margin-top:12px; color:#94A3B8; font-size:0.75rem; text-decoration:none; font-weight:700;">Cancel Transaction</a>
             </form>
@@ -280,7 +280,7 @@
 
     form.onsubmit = function() {
         document.getElementById('submitBtn').classList.add('btn-loading');
-        document.getElementById('btnText').textContent = 'VERIFYING...';
+        document.getElementById('btnText').textContent = 'UPLOADING...';
         document.getElementById('spinner').style.display = 'block';
     };
 </script>

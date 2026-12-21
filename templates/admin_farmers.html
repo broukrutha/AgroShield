@@ -212,7 +212,7 @@
                     <div style="display: flex; justify-content: center;">
                         <div class="fm-avatar-ring">
                             {% if f.image_file %}
-                            <img src="{{ url_for('static', filename='uploads/farmers/' ~ f.image_file) }}" class="fm-avatar" alt="Avatar">
+                            <img src="{{ url_for('farmer_photo', filename=f.image_file) }}" class="fm-avatar" alt="Avatar">
                             {% else %}
                             <div class="fm-avatar" style="display: flex; align-items: center; justify-content: center; color: #CBD5E1; font-size: 1.2rem;">
                                 <i class="fa-solid fa-user"></i>
@@ -277,11 +277,20 @@
             var name = this.getAttribute('data-name');
             var reason = prompt('Enter validation reason for deleting record "' + name + '":\n(Security audit logging active)');
             if (reason && reason.trim().length > 0) {
-                window.location.href = url + '?reason=' + encodeURIComponent(reason.trim());
+                var form = document.createElement('form');
+                form.method = 'POST';
+                form.action = url;
+                var field = document.createElement('input');
+                field.type = 'hidden';
+                field.name = 'reason';
+                field.value = reason.trim();
+                form.appendChild(field);
+                document.body.appendChild(form);
+                form.submit();
             } else if (reason !== null) {
                 alert('A valid deletion reason is required for administrative auditing.');
             }
         });
     });
 </script>
-{% endblock %}
+{% endblock %}
