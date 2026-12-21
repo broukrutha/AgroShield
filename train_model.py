@@ -4,8 +4,9 @@ Run this file ONCE to train the ML model and save it as model.pkl
 Command: python train_model.py
 """
 import pickle
-import pandas as pd
+
 import numpy as np
+import pandas as pd
 from sklearn.ensemble import RandomForestRegressor
 from sklearn.preprocessing import LabelEncoder
 
@@ -48,14 +49,14 @@ for _ in range(2000):
     fertilizer = np.random.choice(list(FERTILIZER_BASE_RATES.keys()))
     season = np.random.choice(list(SEASON_MULTIPLIERS.keys()))
     land_area = round(np.random.uniform(0.5, 20.0), 1)
-    
+
     # Calculate base formula
     base = land_area * FERTILIZER_BASE_RATES[fertilizer] * CROP_MULTIPLIERS[crop] * SEASON_MULTIPLIERS[season]
-    
+
     # Add random noise for the ML model to learn from (simulating real-world variance)
     noise = np.random.normal(0, 0.1 * base)
     bags = max(1, round(base + noise))
-    
+
     data.append([land_area, crop, season, fertilizer, bags])
 
 df = pd.DataFrame(data, columns=['land_area', 'crop_type', 'season', 'fertilizer', 'bags'])
